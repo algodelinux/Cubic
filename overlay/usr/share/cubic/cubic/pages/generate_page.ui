@@ -809,20 +809,18 @@
               </object>
               <packing>
                 <property name="left-attach">1</property>
-                <property name="top-attach">1</property>
+                <property name="top-attach">2</property>
               </packing>
             </child>
             <child>
               <object class="GtkProgressBar" id="generate_page__calculate_iso_image_checksum_progress_bar">
                 <property name="visible">False</property>
                 <property name="can-focus">False</property>
-                <property name="valign">start</property>
-                <property name="hexpand">True</property>
                 <property name="show-text">True</property>
               </object>
               <packing>
                 <property name="left-attach">1</property>
-                <property name="top-attach">2</property>
+                <property name="top-attach">1</property>
               </packing>
             </child>
           </object>

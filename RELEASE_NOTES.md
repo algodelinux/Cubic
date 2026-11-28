@@ -1,6 +1,11 @@
-# Cubic + cubic-clean 18
+# Cubic + cubic-clean 19
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+
+## Novedades de cubicclean19
+
+- **Corregida la posición** de la barra de progreso del checksum de la ISO en la página Generate.
+- **"Update checksums" mucho más rápido**: un único proceso `md5sum` por lotes, con fallback automático al método original si hace falta.
 
 ## Novedades de cubicclean18
 
@@ -12,7 +17,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110+cubicclean18_all.deb
+sudo apt install ./cubic_2026.09.110+cubicclean19_all.deb
 ```
 
 ## Qué incluye

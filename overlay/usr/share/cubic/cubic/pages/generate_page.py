@@ -42,6 +42,7 @@ import getpass
 import locale
 import os
 import re
+import subprocess
 import sys
 import time
 
@@ -1529,6 +1530,59 @@ def _update_install_sources_yaml(yaml_items, path):
 # TODO: This doesn't use a pexpect process.
 #       How do we kill/stop this when back, or quit are clicked?
 #       Do we use a flag and/or break in all loops?
+def _calculate_checksums_batch(start_path, file_paths, report_progress=None):
+    """
+    Calculate the md5 checksum of many files using a single md5sum
+    process, which is significantly faster than hashing each file in
+    Python.
+
+    Arguments:
+    start_path : str
+        The directory the file paths are relative to.
+    file_paths : list(str)
+        The relative file paths to hash.
+    report_progress : callable
+        Optional callback invoked with the percent (0-100) of files
+        already hashed.
+
+    Returns:
+    checksums : dict or None
+        A dict {relative_file_path: checksum}, or None if the batch
+        calculation is not possible (the caller must then fall back to
+        hashing each file individually).
+    """
+
+    if not file_paths:
+        return {}
+
+    try:
+        total = len(file_paths)
+        process = subprocess.Popen(
+            ['md5sum'] + list(file_paths),
+            cwd=start_path,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            encoding='UTF-8')
+        checksums = {}
+        for line in process.stdout:
+            if line.startswith('\\'):
+                # Escaped file name (a backslash or new line character
+                # in the path): not supported by the fast path.
+                process.kill()
+                return None
+            digest, separator, path = line.partition('  ')
+            path = path.rstrip('\n')
+            if separator and path and len(digest) == 32:
+                checksums[path] = digest
+            if report_progress:
+                report_progress(100 * len(checksums) / total)
+        process.wait()
+        return checksums
+    except Exception as exception:
+        logger.log_value('Unable to calculate checksums in batch', exception)
+        return None
+
+
 def update_checksums():
 
     # TODO: Should os.path.realpath should be used for?...
@@ -1639,19 +1693,34 @@ def update_checksums():
 
     try:
         logger.log_value('Write to file', checksums_file_path)
+
+        def report_batch_progress(percent):
+            displayer.update_progress_bar_percent('generate_page__update_checksums_progress_bar', percent)
+
+        # Fast path: hash all files with a single md5sum process.
+        checksums = _calculate_checksums_batch(start_path, file_paths, report_batch_progress)
+        logger.log_value('The checksums method is', 'md5sum batch' if checksums is not None else 'python per file')
+        if checksums is None:
+            # Fallback: hash each file individually (as upstream).
+            checksums = {}
+            for file_path in file_paths:
+                try:
+                    checksum, file_path = file_utilities.calculate_md5_hash(file_path, start_path)
+                    if checksum:
+                        checksums[file_path] = checksum
+                except FileNotFoundError as exception:
+                    logger.log_value('Skipping file', file_path)
+
         line_separator = ''
         with open(checksums_file_path, 'w') as file:
             for file_number, file_path in enumerate(file_paths, start=1):
                 displayer.update_progress_bar_text(
                     'generate_page__update_checksums_progress_bar',
                     f'Calculating checksum for file {file_number:n} of {total_files:n}')
-                try:
-                    checksum, file_path = file_utilities.calculate_md5_hash(file_path, start_path)
-                    if checksum:
-                        file.write(f'{line_separator}{checksum}  ./{file_path}')
-                        line_separator = os.linesep
-                except FileNotFoundError as exception:
-                    logger.log_value('Skipping file', file_path)
+                checksum = checksums.get(file_path)
+                if checksum:
+                    file.write(f'{line_separator}{checksum}  ./{file_path}')
+                    line_separator = os.linesep
                 percent = 100 * file_number / total_files
                 displayer.update_progress_bar_percent('generate_page__update_checksums_progress_bar', percent)
     except InterruptException as exception:

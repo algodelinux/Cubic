@@ -2,7 +2,17 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
-## cubicclean18 (actual)
+## cubicclean19 (actual)
+- **Corregida la posición de la barra de progreso** del checksum de la
+  ISO en la página Generate (aparecía por debajo de su mensaje; ahora
+  va justo bajo el título, igual que la barra del paso anterior).
+- **Update checksums mucho más rápido**: el md5sum.txt del disco se
+  calcula con un único proceso `md5sum` por lotes (antes: archivo a
+  archivo en Python). Fallback automático al método original si el
+  lote no es posible (rutas con caracteres especiales, archivos que
+  desaparecen, etc.).
+
+## cubicclean18
 - **Traducción del CLI `cubic-clean`**: mensajes del script de terminal
   traducibles con gettext nativo de bash (`$"..."`), dominio
   `cubic-clean` y **español como idioma fuente** (sin catálogo o con
