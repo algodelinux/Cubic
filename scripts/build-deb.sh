@@ -17,7 +17,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BASE_VERSION="2026.09.110-release~202609120048~ubuntu24.04.1"
-SUFFIX="${1:-+cubicclean17}"
+SUFFIX="${1:-+cubicclean18}"
 PPA_URL="https://ppa.launchpadcontent.net/cubic-wizard/release/ubuntu/pool/main/c/cubic"
 NEW_VERSION="${BASE_VERSION}${SUFFIX}"
 
@@ -40,9 +40,15 @@ command -v msgfmt >/dev/null || { echo "Error: se necesita msgfmt (apt install g
 for po_file in po/*.po; do
   [ -e "$po_file" ] || continue
   lang=$(basename "$po_file" .po)
+  # GUI (dominio gettext estándar, lo lee cubic/utilities/i18n.py)
   locale_dir="$PKG/usr/share/locale/$lang/LC_MESSAGES"
   mkdir -p "$locale_dir"
   msgfmt --check -o "$locale_dir/cubic-clean.mo" "$po_file"
+  # CLI (junto al script cubic-clean: en el entorno virtual de Cubic el
+  # directorio commands/ del host se monta en /usr/local/share/cubic-commands)
+  cli_locale_dir="$PKG/usr/share/cubic/commands/locale/$lang/LC_MESSAGES"
+  mkdir -p "$cli_locale_dir"
+  msgfmt --check -o "$cli_locale_dir/cubic-clean.mo" "$po_file"
   echo "    $lang"
 done
 

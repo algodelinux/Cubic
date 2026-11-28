@@ -1,6 +1,8 @@
 # Estudio: traducción del CLI `cubic-clean`
 
-Estado del estudio: **completado**. Traducción del CLI: **aún no implementada**.
+Estado del estudio: **completado**. Traducción del CLI: **IMPLEMENTADA en
+cubicclean18** siguiendo la Opción A de este documento (validación en
+Ubuntu real pendiente de la checklist de la sección 6).
 Este documento resume el análisis técnico, las opciones y el plan recomendado
 para añadir traducciones al script de terminal `cubic-clean` (bash).
 
@@ -112,7 +114,7 @@ Se construyó un `.mo` de prueba y se intentó validar `$"..."` con
 - La validación de `$"..."` debe hacerse **en un Ubuntu real**; la checklist
   está en la sección 6.
 
-## 5. Plan de implementación propuesto (cubicclean18)
+## 5. Plan de implementación (ejecutado en cubicclean18)
 
 1. Envolver los mensajes visibles de `cubic-clean` en `$"..."` (español
    fuente), separando las 16 interpolaciones.

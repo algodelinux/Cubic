@@ -90,12 +90,21 @@ xgettext --language=Python --keyword=_ --output=po/cubic-clean.pot \
   overlay/usr/share/cubic/cubic/utilities/i18n.py
 ```
 
-## Estado de la traducción del CLI
+## Traducción del CLI `cubic-clean`
 
-El script de terminal `cubic-clean` **no está traducido todavía** (sus
-mensajes están en español). Hay un estudio completo con el diseño y el plan
-en [`docs/estudio-traduccion-cli.md`](docs/estudio-traduccion-cli.md).
-Si quieres ayudar a implementarlo, lee primero ese documento.
+El script de terminal **también es traducible** desde cubicclean18, con dos
+diferencias importantes respecto a la GUI:
+
+- El idioma fuente del CLI es el **español**: los msgid de la sección CLI
+  del `.pot` son los literales del script bash. Para traducirlos, rellena
+  sus `msgstr` igual que en la GUI.
+- Cada línea de la ayuda (`--ayuda`) es un msgid completo (incluye la
+  numeración y el espaciado): tradúcela como una pieza y conserva el
+  número inicial (`  1  ...`) al principio del msgstr.
+
+Al compilar, `build-deb.sh` instala los catálogos en los dos sitios (GUI y
+CLI) automáticamente. El diseño completo está en
+[`docs/estudio-traduccion-cli.md`](docs/estudio-traduccion-cli.md).
 
 ## Contribuir código
 

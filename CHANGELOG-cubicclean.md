@@ -2,7 +2,18 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
-## cubicclean17 (actual)
+## cubicclean18 (actual)
+- **Traducción del CLI `cubic-clean`**: mensajes del script de terminal
+  traducibles con gettext nativo de bash (`$"..."`), dominio
+  `cubic-clean` y **español como idioma fuente** (sin catálogo o con
+  locale C, la salida es idéntica a la anterior).
+- Los catálogos `.mo` se instalan también junto al script
+  (`commands/locale/`): en el entorno virtual de Cubic ese directorio
+  ya está montado y el CLI los lee sin tocar el rootfs.
+- Variables siempre fuera de los msgid (16 interpolaciones separadas);
+  ayuda reescrita línea a línea (bash no procesa `$"..."` en heredocs).
+
+## cubicclean17
 - Soporte de **traducciones** en la interfaz del asistente: dominio
   gettext `cubic-clean` independiente, inglés como idioma fuente y
   traducción al español incluida (`po/es.po`).

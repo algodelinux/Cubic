@@ -61,8 +61,12 @@ Basado en la versión **2026.09.110** del PPA oficial (`ppa:cubic-wizard/release
 - Para añadir un idioma: copia `po/cubic-clean.pot` a `po/<idioma>.po`,
   traduce los `msgstr` y vuelve a construir el paquete. No hace falta
   tocar el código.
-- El script CLI `cubic-clean` (terminal) mantiene sus mensajes en
-  español de momento; hay un estudio con el plan para traducirlo en
+- El CLI `cubic-clean` (terminal de la página *Customize*) también es
+  traducible: gettext nativo de bash (`$"..."`) con **español como
+  idioma fuente**. Los catálogos se instalan junto al script
+  (`commands/locale/`), que el entorno virtual ya monta, así que no se
+  toca el rootfs. Sin catálogo o con locale `C`, la salida es la de
+  siempre en español. Diseño y detalles en
   [docs/estudio-traduccion-cli.md](docs/estudio-traduccion-cli.md).
 
 ## Construcción del paquete
