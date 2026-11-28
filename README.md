@@ -62,7 +62,8 @@ Basado en la versión **2026.09.110** del PPA oficial (`ppa:cubic-wizard/release
   traduce los `msgstr` y vuelve a construir el paquete. No hace falta
   tocar el código.
 - El script CLI `cubic-clean` (terminal) mantiene sus mensajes en
-  español; solo la interfaz del asistente está traducida de momento.
+  español de momento; hay un estudio con el plan para traducirlo en
+  [docs/estudio-traduccion-cli.md](docs/estudio-traduccion-cli.md).
 
 ## Construcción del paquete
 
@@ -94,3 +95,10 @@ bajo la misma licencia, con los créditos y el copyright originales
 conservados en los archivos modificados. Véase
 [LICENSE](https://www.gnu.org/licenses/gpl-3.0.html) y el copyright de
 PJ Singh <psingh.cubic@gmail.com> en los archivos fuente.
+## Contribuir
+
+- **Añadir un idioma** es la contribución más fácil y útil: copia
+  `po/cubic-clean.pot` a `po/<idioma>.po`, traduce y envía un PR. Todas
+  las instrucciones están en [CONTRIBUTING.md](CONTRIBUTING.md).
+- Estudio sobre la traducción del CLI (terminal):
+  [docs/estudio-traduccion-cli.md](docs/estudio-traduccion-cli.md).
