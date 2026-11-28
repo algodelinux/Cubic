@@ -2,7 +2,8 @@
 
 Estado del estudio: **completado**. Traducción del CLI: **IMPLEMENTADA en
 cubicclean18** siguiendo la Opción A de este documento (validación en
-Ubuntu real pendiente de la checklist de la sección 6).
+Ubuntu real pendiente: sigue la guía paso a paso en
+[docs/validacion-cubicclean18.md](validacion-cubicclean18.md)).
 Este documento resume el análisis técnico, las opciones y el plan recomendado
 para añadir traducciones al script de terminal `cubic-clean` (bash).
 
