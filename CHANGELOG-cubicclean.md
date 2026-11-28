@@ -2,6 +2,14 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean21
+- Fix condición de carrera en `progressor.py`: `track_progress()` devolvía
+  el control al llegar la barra al 100 %, antes de que mksquashfs
+  terminara de escribir el squashfs. Ahora se hace `process_thread.join()`
+  antes de volver, garantizando que el proceso terminó y se ejecutó
+  `os.sync()`. Causa de ISOs con `minimal.standard.live.squashfs` truncado
+  (arranque en BusyBox con "file does not fit into a 512-byte sector").
+
 ## cubicclean20 (actual)
 - **Corregido el error intermitente "Unable to get the size of the
   custom disk"**: eliminado el `pkexec` innecesario en la medición del

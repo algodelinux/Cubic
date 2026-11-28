@@ -1,6 +1,10 @@
-# Cubic + cubic-clean 20
+# Cubic + cubic-clean 21
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+
+## Novedades de cubicclean21
+
+- **Corregida la causa de las ISOs que no arrancan** ("file does not fit into a 512-byte sector" en casper): Cubic continuaba con la generación de la ISO en cuanto mksquashfs mostraba el 100 %, sin esperar a que terminara de escribir el squashfs en disco; con los checksums rápidos de cubicclean19 ya no había margen y xorriso copiaba un archivo truncado. Ahora el asistente espera a que el proceso termine de verdad (y sincronice el disco) antes de seguir.
 
 ## Novedades de cubicclean20
 
@@ -21,7 +25,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean20_all.deb
+sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean21_all.deb
 ```
 
 ## Qué incluye
