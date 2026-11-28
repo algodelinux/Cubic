@@ -1,6 +1,10 @@
-# Cubic + cubic-clean 19
+# Cubic + cubic-clean 20
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+
+## Novedades de cubicclean20
+
+- **Corregido el error intermitente "Unable to get the size of the custom disk"**: pkexec innecesario eliminado en la medición de tamaños del custom-disk y de la ISO (podía colgarse esperando un diálogo de contraseña oculto y fallar tras 5 minutos).
 
 ## Novedades de cubicclean19
 
@@ -17,7 +21,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110+cubicclean19_all.deb
+sudo apt install ./cubic_2026.09.110+cubicclean20_all.deb
 ```
 
 ## Qué incluye

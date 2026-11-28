@@ -2,7 +2,18 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
-## cubicclean19 (actual)
+## cubicclean20 (actual)
+- **Corregido el error intermitente "Unable to get the size of the
+  custom disk"**: eliminado el `pkexec` innecesario en la medición del
+  tamaño del custom-disk y de la ISO (el propio código de Cubic
+  anota "Pkexec is not required", pero lo usaba igualmente). Lanzado
+  desde un pseudo-terminal, ese pkexec podía quedar esperando un
+  diálogo de polkit oculto y caducar a los 5 minutos con el error
+  genérico. La medición (`du --summarize` de una sola ruta) no
+  necesita root. Los pkexec legítimos (chroot, compresión, etc.) se
+  conservan.
+
+## cubicclean19
 - **Corregida la posición de la barra de progreso** del checksum de la
   ISO en la página Generate (aparecía por debajo de su mensaje; ahora
   va justo bajo el título, igual que la barra del paso anterior).

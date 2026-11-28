@@ -1773,9 +1773,12 @@ def check_custom_disk_directory_size():
     size_in_gib = 0
 
     try:
-        # Pkexec is not required.
+        # Pkexec is not required (du --summarize only stats the top
+        # level path, which is owned by the user). Do not use pkexec
+        # here: spawning it from a pty can hang waiting for a hidden
+        # polkit password dialog, and time out with a generic error.
         program = os.path.join(model.application.directory, 'commands', 'file-size')
-        command = ['pkexec', program, model.project.custom_disk_directory]
+        command = [program, model.project.custom_disk_directory]
         result, exit_status, signal_status = execute_synchronous(command)
         # size_information = re.search(r'^(\d+)', result)
         # The following regex is a workaround for non-UTF8 encoded
@@ -1902,9 +1905,13 @@ def create_iso_image():
 
     iso_file_path = os.path.join(model.custom.iso_directory, model.custom.iso_file_name)
     try:
-        # Pkexec is not required.
+        # Pkexec is not required (the ISO file is owned by the user).
+        # Do not use pkexec here: spawning it from a pty can hang waiting
+        # for a hidden polkit password dialog, and time out after 5
+        # minutes with the generic "Unable to get the size of the custom
+        # disk" error.
         program = os.path.join(model.application.directory, 'commands', 'file-size')
-        command = ['pkexec', program, iso_file_path]
+        command = [program, iso_file_path]
         result, exit_status, signal_status = execute_synchronous(command)
         # size_information = re.search(r'^(\d+)', result)
         # The following regex is a workaround for non-UTF8 encoded
