@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+  clean_page.ui
+
+  Wizard page to clean the customized file system using cubic-clean.
+  The recommended cleanup blocks (except documentation) are selected
+  by default.
+
+-->
+<interface>
+  <requires lib="gtk+" version="3.22"/>
+  <object class="GtkGrid" id="clean_page">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="margin-left">20</property>
+    <property name="margin-right">20</property>
+    <property name="margin-top">20</property>
+    <property name="margin-bottom">20</property>
+    <property name="row-spacing">5</property>
+    <child>
+      <object class="GtkLabel" id="clean_page__heading_label">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="hexpand">True</property>
+        <property name="xalign">0</property>
+        <property name="label" translatable="yes">Clean up the customized Linux file system</property>
+        <attributes>
+          <attribute name="weight" value="bold"/>
+          <attribute name="scale" value="1.2"/>
+        </attributes>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">0</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkLabel" id="clean_page__intro_label">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="hexpand">True</property>
+        <property name="xalign">0</property>
+        <property name="wrap">True</property>
+        <property name="label" translatable="yes">Select the cleanup blocks to run. The recommended blocks are selected by default. Click Next to clean the customized file system and continue.</property>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">1</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_1_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">1. APT cache and orphan packages (recommended)</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_1_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">2</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_2_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">2. Old logs and temporary files (recommended)</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_2_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">3</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_3_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">3. Documentation and man pages (help is lost on the installed system)</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_3_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">4</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_4_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">4. Unused locales (keeps Spanish and English)</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_4_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">5</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_5_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">5. Python caches (__pycache__, *.pyc)</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_5_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">6</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_6_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">6. pip and npm caches</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_6_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">7</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_7_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">7. Error reporting tools (apport, whoopsie)</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_7_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">8</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_8_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">8. Orphaned kernels (only kernels without a boot image are purged)</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_8_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">9</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="clean_page__bloque_9_check_button">
+        <property name="visible">True</property>
+        <property name="can-focus">True</property>
+        <property name="hexpand">True</property>
+        <property name="label" translatable="yes">9. Snap: old revisions and cache (aggressive)</property>
+        <signal name="toggled" handler="on_toggled__clean_page__bloque_9_check_button" swapped="no"/>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">10</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkLabel" id="clean_page__note_label">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="hexpand">True</property>
+        <property name="xalign">0</property>
+        <property name="wrap">True</property>
+        <property name="opacity">0.75</property>
+        <property name="label" translatable="yes">Note: blocks 8 and 9 are more aggressive. Firmware and theme cleanup remain available from the terminal: cubic-clean</property>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">11</property>
+      </packing>
+    </child>
+    <child>
+      <object class="GtkLabel" id="clean_page__status_label">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="hexpand">True</property>
+        <property name="xalign">0</property>
+        <property name="wrap">True</property>
+        <property name="label" translatable="yes">Select the cleanup blocks to run, then click Next.</property>
+      </object>
+      <packing>
+        <property name="left-attach">0</property>
+        <property name="top-attach">12</property>
+      </packing>
+    </child>
+  </object>
+</interface>
