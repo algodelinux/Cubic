@@ -184,6 +184,12 @@ msgid "9. Snap: revisiones antiguas y caché"
 msgstr ""
 msgid "¿Reducir snaps guardados y limpiar caché de snapd?"
 msgstr ""
+
+msgid "  Nota: el semillero de la ISO (/var/lib/snapd/seed) está protegido y no se toca."
+msgstr ""
+
+msgid "  De él dependen el instalador y los snaps del sistema; quitarlos a mano rompe la ISO."
+msgstr ""
 msgid "10. Firmware (agresivo, solo hardware conocido)"
 msgstr ""
 msgid "Saltado: el borrado de firmware requiere decisión manual."

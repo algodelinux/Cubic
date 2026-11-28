@@ -2,6 +2,15 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean22
+- Bloque 9 endurecido: `find` limitado a `*.snap.old*` con `-maxdepth 1`
+  (nunca borra `.snap` activos ni nada del semillero `/var/lib/snapd/seed`),
+  y aviso explícito cuando existe el semillero (capa live de la ISO),
+  explicando que de él depende el instalador. Revisión tras el incidente
+  de la ISO sin instalador: cubic-clean nunca elimina snaps activos ni
+  edita `seed.yaml`; el daño vino de la eliminación manual de
+  Firefox/Thunderbird en el semillero.
+
 ## cubicclean21
 - Fix condición de carrera en `progressor.py`: `track_progress()` devolvía
   el control al llegar la barra al 100 %, antes de que mksquashfs

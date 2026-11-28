@@ -1,6 +1,10 @@
-# Cubic + cubic-clean 21
+# Cubic + cubic-clean 22
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+
+## Novedades de cubicclean22
+
+- **Bloque 9 (snaps) endurecido**: solo borra revisiones antiguas (`*.snap.old*`) y la caché, nunca los `.snap` activos; y cuando detecta el semillero de la ISO (`/var/lib/snapd/seed`), avisa de que está protegido porque de él dependen el instalador y los snaps del sistema (quitarlos a mano rompe la ISO).
 
 ## Novedades de cubicclean21
 
@@ -25,7 +29,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean21_all.deb
+sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean22_all.deb
 ```
 
 ## Qué incluye

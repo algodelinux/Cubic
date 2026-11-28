@@ -267,7 +267,12 @@ bloque_9() {
   if pregunta 9 $"¿Reducir snaps guardados y limpiar caché de snapd?"; then
     snap set system refresh.retain=2 2>/dev/null
     rm -rf /var/lib/snapd/cache/* 2>/dev/null
-    find /var/lib/snapd/snaps -name "*.snap.old*" -delete 2>/dev/null
+    # Solo revisiones antiguas (*.snap.old*), nunca los .snap activos.
+    find /var/lib/snapd/snaps -maxdepth 1 -name "*.snap.old*" -delete 2>/dev/null
+    if [ -d /var/lib/snapd/seed/snaps ]; then
+      echo $"  Nota: el semillero de la ISO (/var/lib/snapd/seed) está protegido y no se toca."
+      echo $"  De él dependen el instalador y los snaps del sistema; quitarlos a mano rompe la ISO."
+    fi
     ok_ahorrado
   fi
   guardar_peso
