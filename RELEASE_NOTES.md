@@ -21,7 +21,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110+cubicclean20_all.deb
+sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean20_all.deb
 ```
 
 ## Qué incluye
