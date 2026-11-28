@@ -1,0 +1,314 @@
+#!/bin/bash
+
+########################################################################
+#                                                                      #
+# cubic-clean v3                                                       #
+#                                                                      #
+# Script de limpieza del sistema de archivos personalizado.            #
+# Ejecutar DENTRO del entorno virtual de Cubic (terminal de la página  #
+# "Customize"), o vía chroot con commands/clean-root.                  #
+#                                                                      #
+# Uso:                                                                 #
+#   cubic-clean                    Modo interactivo                     #
+#   cubic-clean --bloques=1,2,3    Ejecuta solo los bloques indicados   #
+#   cubic-clean --todos           Ejecuta los bloques 1-9              #
+#   cubic-clean --informe         Solo informe, no borra nada           #
+#   cubic-clean --ayuda           Ayuda                                 #
+#                                                                      #
+# Bloques 10 y 11 (firmware, temas) requieren decisión manual y solo   #
+# están disponibles en el modo interactivo.                           #
+#                                                                      #
+########################################################################
+
+set -u
+
+MODO_BLOQUES=""
+MODO_TODOS=0
+MODO_INFORME=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --bloques=*)   MODO_BLOQUES="${arg#--bloques=}" ;;
+    --todos)       MODO_TODOS=1 ;;
+    --informe)     MODO_INFORME=1 ;;
+    --ayuda|-h)    MODO_INFORME=2 ;;
+    *) echo "Opción desconocida: $arg (usa --ayuda)"; exit 1 ;;
+  esac
+done
+
+if [ "$MODO_INFORME" = "2" ]; then
+  cat << 'EOF_AYUDA'
+cubic-clean: limpieza del sistema de archivos personalizado de Cubic
+
+Uso:
+  cubic-clean                  Modo interactivo (pregunta bloque a bloque)
+  cubic-clean --bloques=LISTA  Ejecuta solo los bloques indicados (ej: 1,2,5)
+  cubic-clean --todos          Ejecuta los bloques 1-9 sin preguntar
+  cubic-clean --informe        No borra nada: analiza dónde está el peso
+  cubic-clean --ayuda          Muestra esta ayuda
+
+Bloques:
+  1  Caché de APT y paquetes huérfanos           (seguro)
+  2  Logs antiguos y archivos temporales         (seguro)
+  3  Documentación, man pages e info              (seguro; se pierde 'man')
+  4  Locales excepto es* y en*                   (seguro)
+  5  Cachés de Python (__pycache__, *.pyc)       (seguro)
+  6  Cachés de pip y npm                         (seguro)
+  7  Purga de apport/whoopsie                    (seguro)
+  8  Kernels huérfanos (sin imagen en /boot)     (cauteloso)
+  9  Snap: revisiones antiguas y caché           (agresivo)
+  10 Firmware de hardware no usado               (solo interactivo)
+  11 Iconos, temas y fondos                      (solo interactivo)
+EOF_AYUDA
+  exit 0
+fi
+
+# ¿Ejecutar un bloque concreto?
+ejecutar_bloque() {
+  [ -n "$MODO_BLOQUES" ] && case ",$MODO_BLOQUES," in *",$1,"*) return 0;; *) return 1;; esac
+  [ "$MODO_TODOS" = "1" ] && [ "$1" -le 9 ] && return 0
+  return 2  # decidir en interactivo
+}
+
+MODO_RAPIDO=0
+if [ -n "$MODO_BLOQUES" ] || [ "$MODO_TODOS" = "1" ]; then
+  MODO_RAPIDO=1
+fi
+
+KB0=$(du -sk / 2>/dev/null | awk '{print $1}')
+KB=$KB0
+guardar_peso() { [ "$MODO_RAPIDO" = "1" ] && return 0; KB=$(du -sk / 2>/dev/null | awk '{print $1}'); }
+peso_ahorrado() {
+  if [ "$MODO_RAPIDO" = "1" ]; then echo "?"; return; fi
+  AHORA=$(du -sk / 2>/dev/null | awk '{print $1}')
+  echo $(( (KB - AHORA) / 1024 ))
+}
+
+# Pregunta en modo interactivo; en --bloques/--todos decide ejecutar_bloque.
+pregunta() {
+  local numero="$1" texto="$2"
+  ejecutar_bloque "$numero" ; local rc=$?
+  if [ "$rc" = "0" ]; then return 0; fi
+  if [ "$rc" = "1" ]; then return 1; fi
+  # interactivo
+  local resp
+  read -r -p "$texto [s/N] " resp
+  [[ "$resp" =~ ^[SsYy] ]]
+}
+
+seccion() {
+  echo ""
+  echo "==================================================================="
+  echo "  $1"
+  echo "==================================================================="
+}
+
+# ---------------------------------------------------------------------------
+informe() {
+  seccion "INFORME: mayores consumidores de espacio (top 30)"
+  du -h --max-depth=2 / 2>/dev/null | sort -rh | head -30
+  echo ""
+  echo "Kernels instalados:"
+  dpkg -l 2>/dev/null | grep -E "^ii\s+linux-image-[0-9]" || echo "  (ninguno adicional)"
+  echo ""
+  echo "Snap almacenado:"
+  du -sh /var/lib/snapd/snaps 2>/dev/null || echo "  (sin snap)"
+  exit 0
+}
+[ "$MODO_INFORME" = "1" ] && informe
+
+# ---------------------------------------------------------------------------
+# 1. Caché de APT y paquetes huérfanos
+bloque_1() {
+  seccion "1. Caché de APT y paquetes huérfanos"
+  if pregunta 1 "¿Limpiar caché de APT y autoremove? (recomendado)"; then
+    apt clean
+    apt autoremove --purge -y
+    rm -rf /var/lib/apt/lists/*
+    echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  fi
+  guardar_peso
+}
+
+# 2. Logs y temporales
+bloque_2() {
+  seccion "2. Logs y archivos temporales"
+  if pregunta 2 "¿Borrar logs antiguos y temporales? (recomendado)"; then
+    find /var/log -type f \( -name "*.log" -o -name "*.gz" -o -name "*.xz" -o -name "*.old" \) -delete 2>/dev/null
+    rm -rf /tmp/* /var/tmp/*
+    find /var/log -type f -exec truncate -s 0 {} \; 2>/dev/null
+    echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  fi
+  guardar_peso
+}
+
+# 3. Documentación y man pages
+bloque_3() {
+  seccion "3. Documentación y man pages"
+  if pregunta 3 "¿Eliminar /usr/share/doc, man e info? (se pierde la ayuda en el sistema instalado)"; then
+    rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/groff/* /usr/share/info/*
+    echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  fi
+  guardar_peso
+}
+
+# 4. Locales no usados
+bloque_4() {
+  seccion "4. Locales (idiomas)"
+  if pregunta 4 "¿Eliminar locales excepto es* y en*?"; then
+    find /usr/share/locale -mindepth 1 -maxdepth 1 -type d \
+      ! -name 'es*' ! -name 'en*' -exec rm -rf {} + 2>/dev/null
+    echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  fi
+  guardar_peso
+}
+
+# 5. Cachés de Python
+bloque_5() {
+  seccion "5. Caché de Python (__pycache__ y .pyc)"
+  if pregunta 5 "¿Eliminar __pycache__ y *.pyc? (se regeneran solos)"; then
+    find / -xdev -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null
+    find /usr -name "*.pyc" -delete 2>/dev/null
+    echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  fi
+  guardar_peso
+}
+
+# 6. Cachés de pip y npm
+bloque_6() {
+  seccion "6. Cachés de pip y npm"
+  if pregunta 6 "¿Borrar cachés de pip y npm?"; then
+    rm -rf /root/.cache/pip /root/.npm 2>/dev/null
+    rm -rf /home/*/.cache/pip /home/*/.npm 2>/dev/null
+    echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  fi
+  guardar_peso
+}
+
+# 7. Informes de errores de Ubuntu
+bloque_7() {
+  seccion "7. Diagnóstico e informes de errores"
+  if pregunta 7 "¿Purgar apport/whoopsie (informes de error de Ubuntu)?"; then
+    apt purge -y apport whoopsie 2>/dev/null
+    apt autoremove --purge -y
+    echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  fi
+  guardar_peso
+}
+
+# 8. Kernels huérfanos: SOLO kernels cuya versión NO tiene imagen en /boot.
+#    Los kernels con vmlinuz-<versión> o initrd.img-<versión> en /boot NUNCA
+#    se eliminan: la ISO puede arrancar con cualquiera de ellos.
+bloque_8() {
+  seccion "8. Kernels huérfanos (solo kernels sin imagen en /boot)"
+  if pregunta 8 "¿Purgar kernels huérfanos (sin imagen de arranque en /boot)?"; then
+    # Versiones con imagen de arranque (protegidas)
+    local protegidos=""
+    local f ver
+    protegidos=$(ls -1 /boot/vmlinuz-* 2>/dev/null | sed 's|/boot/vmlinuz-||')
+    protegidos="$protegidos
+$(ls -1 /boot/initrd.img-* 2>/dev/null | sed 's|/boot/initrd.img-||')"
+
+    local purgar=""
+    local kernels
+    mapfile -t kernels < <(dpkg -l 2>/dev/null | awk '/^ii\s+linux-image-[0-9]/ {print $2}' | sed 's/^linux-image-//')
+    for ver in "${kernels[@]}"; do
+      [ -z "$ver" ] && continue
+      if printf '%s\n' "$protegidos" | grep -qx "$ver"; then
+        echo "Conservado (tiene imagen en /boot): linux-image-$ver"
+      else
+        echo "Huérfano (sin imagen en /boot): linux-image-$ver"
+        purgar="$purgar linux-image-$ver linux-headers-$ver linux-modules-$ver linux-modules-extra-$ver"
+      fi
+    done
+    if [ -z "$purgar" ]; then
+      echo "No hay kernels huérfanos."
+    else
+      # shellcheck disable=SC2086
+      apt purge -y $purgar 2>/dev/null
+      # initramfs de kernels ya inexistentes
+      for f in /boot/initrd.img-*; do
+        [ -e "$f" ] || continue
+        ver="${f#/boot/initrd.img-}"
+        [ -d "/lib/modules/$ver" ] || rm -f "$f"
+      done
+      apt autoremove --purge -y
+      echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+    fi
+  fi
+  guardar_peso
+}
+
+# 9. Snaps antiguos
+bloque_9() {
+  seccion "9. Snap: revisiones antiguas y caché"
+  if pregunta 9 "¿Reducir snaps guardados y limpiar caché de snapd?"; then
+    snap set system refresh.retain=2 2>/dev/null
+    rm -rf /var/lib/snapd/cache/* 2>/dev/null
+    find /var/lib/snapd/snaps -name "*.snap.old*" -delete 2>/dev/null
+    echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  fi
+  guardar_peso
+}
+
+# 10. Firmware (solo interactivo)
+bloque_10() {
+  seccion "10. Firmware (agresivo, solo hardware conocido)"
+  ejecutar_bloque 10 ; local rc=$?
+  if [ "$rc" = "0" ]; then echo "Saltado: el borrado de firmware requiere decisión manual."; guardar_peso; return 0; fi
+  if [ "$rc" = "1" ]; then guardar_peso; return 0; fi
+  echo "AVISO: rompe la portabilidad a otro hardware."
+  echo "Ejemplo de nombres: amdgpu nvidia mediatek ti-connectivity"
+  local resp
+  read -r -p "Directorios de firmware a borrar (separados por espacio): " resp
+  local fw
+  for fw in $resp; do rm -rf "/usr/lib/firmware/$fw"; done
+  echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  guardar_peso
+}
+
+# 11. Iconos, temas y fondos (solo interactivo)
+bloque_11() {
+  seccion "11. Iconos, temas y fondos"
+  ejecutar_bloque 11 ; local rc=$?
+  if [ "$rc" = "0" ]; then echo "Saltado: requiere decisión manual."; guardar_peso; return 0; fi
+  if [ "$rc" = "1" ]; then guardar_peso; return 0; fi
+  du -sh /usr/share/icons/* /usr/share/themes/* /usr/share/backgrounds/* 2>/dev/null | sort -rh | head -20
+  local resp
+  read -r -p "Nombres a borrar (separados por espacio, vacío para saltar): " resp
+  local item
+  for item in $resp; do
+    rm -rf "/usr/share/icons/$item" "/usr/share/themes/$item" "/usr/share/backgrounds/$item"
+  done
+  echo "OK. Ahorrado aprox: $(peso_ahorrado) MB"
+  guardar_peso
+}
+
+# ---------------------------------------------------------------------------
+# EJECUCIÓN
+# ---------------------------------------------------------------------------
+if [ -n "$MODO_BLOQUES" ]; then
+  IFS=',' read -r -a LISTA <<< "$MODO_BLOQUES"
+  for b in "${LISTA[@]}"; do
+    case "$b" in
+      1|2|3|4|5|6|7|8|9|10|11) "bloque_$b" ;;
+      *) echo "Bloque desconocido: $b (usa --ayuda)" ;;
+    esac
+  done
+elif [ "$MODO_TODOS" = "1" ]; then
+  for b in 1 2 3 4 5 6 7 8 9; do "bloque_$b"; done
+else
+  for b in 1 2 3 4 5 6 7 8 9 10 11; do "bloque_$b"; done
+fi
+
+seccion "RESUMEN"
+if [ "$MODO_RAPIDO" = "1" ]; then
+  AHORA=$(du -sk / 2>/dev/null | awk '{print $1}')
+  TOTAL=$(( (KB0 - AHORA) / 1024 ))
+  echo "Sistema de archivos reducido en aprox. $TOTAL MB"
+else
+  echo "Limpieza finalizada."
+fi
+echo ""
+echo "Recuerda: en la página Generate de Cubic elige compresión XZ"
+echo "para maximizar el ahorro en la ISO final."

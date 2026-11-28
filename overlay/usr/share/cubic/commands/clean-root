@@ -1,0 +1,13 @@
+#!/bin/bash
+# clean-root: ejecuta cubic-clean dentro del sistema de archivos
+# personalizado (chroot). Lo invoca el asistente con pkexec.
+set -u
+
+ROOT="${1:-}"
+[ -d "$ROOT" ] || { echo "Uso: clean-root <directorio-raíz> [--bloques=...]"; exit 1; }
+shift
+
+SCRIPT="/usr/share/cubic/commands/cubic-clean"
+[ -f "$SCRIPT" ] || { echo "ERROR: no existe $SCRIPT"; exit 1; }
+
+exec chroot "$ROOT" /bin/bash -s -- "$@" < "$SCRIPT"
