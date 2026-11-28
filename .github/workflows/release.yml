@@ -1,0 +1,34 @@
+name: Release cubic-clean .deb
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/release.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build the .deb
+        run: bash scripts/build-deb.sh
+
+      - name: Create release and upload the .deb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="cubicclean16"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "The release already exists; uploading the asset again."
+            gh release upload "$TAG" cubic_*_all.deb --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" cubic_*_all.deb \
+              --title "Cubic + cubic-clean 16" \
+              --notes-file RELEASE_NOTES.md \
+              --repo "$GITHUB_REPOSITORY"
+          fi
