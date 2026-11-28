@@ -1,15 +1,16 @@
-# Cubic + cubic-clean 16
+# Cubic + cubic-clean 17
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
 
-## Novedades de cubicclean16
+## Novedades de cubicclean17
 
-- La opción de documentación (bloque 3) ya **no aparece marcada** por defecto en la página de limpieza; solo quedan marcadas las opciones recomendadas (bloques 1, 2, 4-7).
+- **Soporte de traducciones** en la página "Clean up" y en el checksum de la ISO: dominio gettext `cubic-clean` con inglés como idioma fuente y **traducción al español incluida**.
+- Nuevos idiomas se añaden copiando `po/cubic-clean.pot` a `po/<idioma>.po` sin tocar el código.
 
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110+cubicclean16_all.deb
+sudo apt install ./cubic_2026.09.110+cubicclean17_all.deb
 ```
 
 ## Qué incluye

@@ -58,6 +58,7 @@ from cubic.pages import options_page
 from cubic.utilities import constructor
 from cubic.utilities import displayer
 from cubic.utilities import file_utilities
+from cubic.utilities import i18n
 from cubic.utilities import iso_utilities
 from cubic.utilities import logger
 from cubic.utilities import model
@@ -134,7 +135,7 @@ def setup(action, old_page=None):
         displayer.set_visible('generate_page__create_iso_image_progress_bar', False)
         displayer.set_visible('generate_page__calculate_iso_image_checksum_progress_bar', False)
         displayer.update_progress_bar_percent('generate_page__calculate_iso_image_checksum_progress_bar', 0)
-        displayer.update_progress_bar_text('generate_page__calculate_iso_image_checksum_progress_bar', 'Calculating checksum...')
+        displayer.update_progress_bar_text('generate_page__calculate_iso_image_checksum_progress_bar', i18n._('Calculating checksum...'))
 
         displayer.reset_buttons(
             back_button_label='❬Back',
@@ -358,7 +359,7 @@ def enter(action, old_page=None):
         displayer.update_status('generate_page__calculate_iso_image_checksum', PROCESSING)
         displayer.set_visible('generate_page__calculate_iso_image_checksum_progress_bar', True)
         displayer.update_progress_bar_percent('generate_page__calculate_iso_image_checksum_progress_bar', 0)
-        displayer.update_progress_bar_text('generate_page__calculate_iso_image_checksum_progress_bar', 'Calculating checksum...')
+        displayer.update_progress_bar_text('generate_page__calculate_iso_image_checksum_progress_bar', i18n._('Calculating checksum...'))
         time.sleep(SLEEP_0500_MS)
         is_error = calculate_checksum_for_iso()
         if is_error: return  # Stay on this page.

@@ -24,6 +24,7 @@ from cubic.constants import LOCK_FILE_NAME
 from cubic.utilities import console
 from cubic.utilities import displayer
 from cubic.utilities import file_utilities
+from cubic.utilities import i18n
 from cubic.utilities import iso_utilities
 from cubic.utilities import logger
 from cubic.utilities import model
@@ -34,6 +35,10 @@ from cubic.utilities.processor import execute_synchronous
 ########################################################################
 
 name = 'clean_page'
+
+# Translator for the cubic-clean gettext domain. Untranslated strings
+# are shown in English as written in the code.
+_ = i18n._
 
 # Cleanup blocks offered on this page.
 BLOCKS = {
@@ -71,6 +76,32 @@ def get_selected_blocks():
     return selected_blocks
 
 
+def apply_translations():
+    """
+    Set the translated labels of this page's widgets.
+
+    The .ui file contains the English source strings; GtkBuilder
+    translates widgets with the upstream Cubic domain, so the labels of
+    this page are applied here with the dedicated cubic-clean domain.
+    """
+
+    widgets = {
+        'clean_page__heading_label': 'Clean up the customized Linux file system',
+        'clean_page__intro_label': 'Select the cleanup blocks to run. The recommended blocks are selected by default. Click Next to clean the customized file system and continue.',
+        'clean_page__note_label': 'Note: blocks 8 and 9 are more aggressive. Firmware and theme cleanup remain available from the terminal: cubic-clean',
+    }
+
+    for object_name, text in widgets.items():
+        widget = model.builder.get_object(object_name)
+        if widget is not None:
+            widget.set_label(_(text))
+
+    for block_number, block_text in BLOCKS.items():
+        check_button = model.builder.get_object(f'clean_page__bloque_{block_number}_check_button')
+        if check_button is not None:
+            check_button.set_label(_(block_text))
+
+
 def update_selection(*args):
     """
     Enable or disable the Next button depending on the selection.
@@ -100,7 +131,7 @@ def run_cleanup(blocks):
     program = os.path.join(model.application.directory, 'commands', 'clean-root')
     command = ['pkexec', program, model.project.custom_root_directory, f'--bloques={blocks_text}']
 
-    displayer.update_label('clean_page__status_label', 'Cleaning the customized file system...')
+    displayer.update_label('clean_page__status_label', _('Cleaning the customized file system...'))
     displayer.set_sensitive('back_button', False)
     displayer.set_sensitive('next_button', False)
 
@@ -124,13 +155,16 @@ def setup(action, old_page=None):
 
     if action == 'next':
 
+        # Apply the translated labels before checking the blocks.
+        apply_translations()
+
         # Check the default blocks and clear the rest.
         for block_number in sorted(BLOCKS):
             is_default = block_number in DEFAULT_SELECTED_BLOCKS
             displayer.activate_check_button(f'clean_page__bloque_{block_number}_check_button', is_default)
 
         # Reset the status label.
-        displayer.update_label('clean_page__status_label', 'Select the cleanup blocks to run, then click Next.')
+        displayer.update_label('clean_page__status_label', _('Select the cleanup blocks to run, then click Next.'))
 
         return
 
@@ -194,16 +228,16 @@ def leave(action, new_page=None):
         output, is_error = run_cleanup(selected_blocks)
 
         if is_error:
-            displayer.update_label('clean_page__status_label', 'An error occurred while cleaning the customized file system.', True)
+            displayer.update_label('clean_page__status_label', _('An error occurred while cleaning the customized file system.'), True)
             displayer.set_sensitive('back_button', True)
             return 'error'
 
         # Report the result.
         match = re.search(r'aprox\. (\d+) MB', output)
         if match:
-            message = f'Cleanup complete. Approximately {match.group(1)} MB freed.'
+            message = _('Cleanup complete. Approximately {} MB freed.').format(match.group(1))
         else:
-            message = 'Cleanup complete.'
+            message = _('Cleanup complete.')
         displayer.update_label('clean_page__status_label', message, False)
 
         displayer.set_sensitive('back_button', True)

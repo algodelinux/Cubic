@@ -2,7 +2,14 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
-## cubicclean16 (actual)
+## cubicclean17 (actual)
+- Soporte de **traducciones** en la interfaz del asistente: dominio
+  gettext `cubic-clean` independiente, inglés como idioma fuente y
+  traducción al español incluida (`po/es.po`).
+- `build-deb.sh` compila las traducciones `po/*.po` a
+  `/usr/share/locale/<idioma>/LC_MESSAGES/cubic-clean.mo`.
+
+## cubicclean16
 - La opción de documentación (bloque 3) ya **no aparece marcada** por
   defecto en la página de limpieza.
 

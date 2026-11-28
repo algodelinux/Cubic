@@ -1,0 +1,74 @@
+# Translation template for the cubic-clean integration in Cubic.
+# Copyright (C) 2026 algodelinux
+# This file is distributed under the same license as the cubic package (GPLv3).
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: cubic-clean\n"
+"Report-Msgid-Bugs-To: https://github.com/algodelinux/Cubic/issues\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Clean up the customized Linux file system"
+msgstr ""
+
+msgid ""
+"Select the cleanup blocks to run. The recommended blocks are selected by "
+"default. Click Next to clean the customized file system and continue."
+msgstr ""
+
+msgid "APT cache and orphan packages (recommended)"
+msgstr ""
+
+msgid "Old logs and temporary files (recommended)"
+msgstr ""
+
+msgid "Documentation and man pages (help is lost on the installed system)"
+msgstr ""
+
+msgid "Unused locales (keeps Spanish and English)"
+msgstr ""
+
+msgid "Python caches (__pycache__, *.pyc)"
+msgstr ""
+
+msgid "pip and npm caches"
+msgstr ""
+
+msgid "Error reporting tools (apport, whoopsie)"
+msgstr ""
+
+msgid "Orphaned kernels (only kernels without a boot image are purged)"
+msgstr ""
+
+msgid "Snap: old revisions and cache (aggressive)"
+msgstr ""
+
+msgid ""
+"Note: blocks 8 and 9 are more aggressive. Firmware and theme cleanup "
+"remain available from the terminal: cubic-clean"
+msgstr ""
+
+msgid "Select the cleanup blocks to run, then click Next."
+msgstr ""
+
+msgid "Cleaning the customized file system..."
+msgstr ""
+
+msgid "An error occurred while cleaning the customized file system."
+msgstr ""
+
+msgid "Cleanup complete. Approximately {} MB freed."
+msgstr ""
+
+msgid "Cleanup complete."
+msgstr ""
+
+msgid "Calculating checksum..."
+msgstr ""

@@ -1,0 +1,79 @@
+# Spanish translations for the cubic-clean integration in Cubic.
+# Copyright (C) 2026 algodelinux
+# This file is distributed under the same license as the cubic package (GPLv3).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: cubic-clean\n"
+"Report-Msgid-Bugs-To: https://github.com/algodelinux/Cubic/issues\n"
+"PO-Revision-Date: 2026-11-28 12:00+0000\n"
+"Last-Translator: algodelinux\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Clean up the customized Linux file system"
+msgstr "Limpieza del sistema de archivos Linux personalizado"
+
+msgid ""
+"Select the cleanup blocks to run. The recommended blocks are selected by "
+"default. Click Next to clean the customized file system and continue."
+msgstr ""
+"Selecciona los bloques de limpieza que quieres ejecutar. Los bloques "
+"recomendados se marcan por defecto. Pulsa Siguiente para limpiar el sistema "
+"de archivos personalizado y continuar."
+
+msgid "APT cache and orphan packages (recommended)"
+msgstr "Caché de APT y paquetes huérfanos (recomendado)"
+
+msgid "Old logs and temporary files (recommended)"
+msgstr "Registros antiguos y archivos temporales (recomendado)"
+
+msgid "Documentation and man pages (help is lost on the installed system)"
+msgstr "Documentación y páginas man (se pierde la ayuda en el sistema instalado)"
+
+msgid "Unused locales (keeps Spanish and English)"
+msgstr "Idiomas sin usar (se conservan español e inglés)"
+
+msgid "Python caches (__pycache__, *.pyc)"
+msgstr "Cachés de Python (__pycache__, *.pyc)"
+
+msgid "pip and npm caches"
+msgstr "Cachés de pip y npm"
+
+msgid "Error reporting tools (apport, whoopsie)"
+msgstr "Herramientas de informe de errores (apport, whoopsie)"
+
+msgid "Orphaned kernels (only kernels without a boot image are purged)"
+msgstr "Kernels huérfanos (solo se purgan los kernels sin imagen de arranque)"
+
+msgid "Snap: old revisions and cache (aggressive)"
+msgstr "Snap: revisiones antiguas y caché (agresivo)"
+
+msgid ""
+"Note: blocks 8 and 9 are more aggressive. Firmware and theme cleanup "
+"remain available from the terminal: cubic-clean"
+msgstr ""
+"Nota: los bloques 8 y 9 son más agresivos. La limpieza de firmware y temas "
+"sigue disponible desde el terminal: cubic-clean"
+
+msgid "Select the cleanup blocks to run, then click Next."
+msgstr "Selecciona los bloques de limpieza y pulsa Siguiente."
+
+msgid "Cleaning the customized file system..."
+msgstr "Limpiando el sistema de archivos personalizado..."
+
+msgid "An error occurred while cleaning the customized file system."
+msgstr "Se produjo un error al limpiar el sistema de archivos personalizado."
+
+msgid "Cleanup complete. Approximately {} MB freed."
+msgstr "Limpieza completada. Liberados aproximadamente {} MB."
+
+msgid "Cleanup complete."
+msgstr "Limpieza completada."
+
+msgid "Calculating checksum..."
+msgstr "Calculando suma de verificación..."

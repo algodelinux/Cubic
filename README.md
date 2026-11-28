@@ -47,6 +47,23 @@ Basado en la versión **2026.09.110** del PPA oficial (`ppa:cubic-wizard/release
 - Todas las barras de progreso permanecen **ocultas hasta que comienza su
   paso**, y se ocultan al terminar (OK o error).
 
+### Soporte de traducciones
+- Las cadenas añadidas por cubic-clean (página "Clean up" y checksum de la
+  ISO) usan el dominio gettext **`cubic-clean`**, separado del dominio de
+  Cubic original, con el **inglés como idioma fuente**.
+- La página del asistente aplica las traducciones al mostrarse: con el
+  sistema en español, los textos de la página de limpieza aparecen en
+  español; en cualquier otro idioma sin traducir se muestran en inglés.
+- Las traducciones viven en `po/` (`cubic-clean.pot` es la plantilla;
+  `es.po` la traducción al español) y se compilan a
+  `/usr/share/locale/<idioma>/LC_MESSAGES/cubic-clean.mo` durante la
+  construcción del paquete.
+- Para añadir un idioma: copia `po/cubic-clean.pot` a `po/<idioma>.po`,
+  traduce los `msgstr` y vuelve a construir el paquete. No hace falta
+  tocar el código.
+- El script CLI `cubic-clean` (terminal) mantiene sus mensajes en
+  español; solo la interfaz del asistente está traducida de momento.
+
 ## Construcción del paquete
 
 ```bash

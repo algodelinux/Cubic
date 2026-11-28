@@ -9,14 +9,15 @@
 # Uso:
 #   bash scripts/build-deb.sh [sufijo-versión]
 #
-# Requiere: curl, dpkg-deb, rsync. Ejecutar desde la raíz del repositorio.
+# Requiere: curl, dpkg-deb, rsync, msgfmt (paquete gettext).
+# Ejecutar desde la raíz del repositorio.
 # ============================================================================
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 BASE_VERSION="2026.09.110-release~202609120048~ubuntu24.04.1"
-SUFFIX="${1:-+cubicclean16}"
+SUFFIX="${1:-+cubicclean17}"
 PPA_URL="https://ppa.launchpadcontent.net/cubic-wizard/release/ubuntu/pool/main/c/cubic"
 NEW_VERSION="${BASE_VERSION}${SUFFIX}"
 
@@ -33,6 +34,17 @@ dpkg-deb -e "$WORK/cubic.deb" "$PKG/DEBIAN"
 
 echo "==> Superponiendo archivos modificados (overlay/)..."
 rsync -a overlay/ "$PKG/"
+
+echo "==> Compilando traducciones (po/)..."
+command -v msgfmt >/dev/null || { echo "Error: se necesita msgfmt (apt install gettext)"; exit 1; }
+for po_file in po/*.po; do
+  [ -e "$po_file" ] || continue
+  lang=$(basename "$po_file" .po)
+  locale_dir="$PKG/usr/share/locale/$lang/LC_MESSAGES"
+  mkdir -p "$locale_dir"
+  msgfmt --check -o "$locale_dir/cubic-clean.mo" "$po_file"
+  echo "    $lang"
+done
 
 echo "==> Permisos de ejecución..."
 chmod 755 "$PKG/usr/share/cubic/commands/cubic-clean" \

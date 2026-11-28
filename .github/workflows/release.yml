@@ -15,6 +15,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install build dependencies
+        run: sudo apt-get install -y gettext
+
       - name: Build the .deb
         run: bash scripts/build-deb.sh
 
@@ -22,13 +25,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="cubicclean16"
+          TAG="cubicclean17"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "The release already exists; uploading the asset again."
             gh release upload "$TAG" cubic_*_all.deb --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" cubic_*_all.deb \
-              --title "Cubic + cubic-clean 16" \
+              --title "Cubic + cubic-clean 17" \
               --notes-file RELEASE_NOTES.md \
               --repo "$GITHUB_REPOSITORY"
           fi
