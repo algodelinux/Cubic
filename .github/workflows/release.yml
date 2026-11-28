@@ -32,3 +32,4 @@ jobs:
               --notes-file RELEASE_NOTES.md \
               --repo "$GITHUB_REPOSITORY"
           fi
+# v2: script en scripts/ (raíz), no en overlay/
