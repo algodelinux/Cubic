@@ -1141,14 +1141,18 @@ def remove_snaps():
         # (1) Snap State
         #
 
-        for snap_state_config_info in snap_state_config_list:
-            snap_state_config = snap_state_config_info.configuration
-            # TODO: Consider validating state in the remove_snap_state()
-            # function and returning "is_error" accordingly.
-            # The snap state is validated at the end in the
-            # update_snap_configurations() function, so "is_error =" is
-            # not necessary here.
-            remove_snap_state(snap_name, snap_state_config)
+        # Note: snapd's state.json is deliberately NOT modified when
+        # removing a snap. A removed snap that remains referenced in
+        # state.json is harmless (the factory ISO already references
+        # snaps whose files are not present, and snapd tolerates them),
+        # whereas hand-editing the state, including its changes and
+        # tasks, can prevent snapd from mounting any snap (including
+        # the installer snap) on the live system of the generated ISO.
+        # Removing the snap files and the seed.yaml entries is
+        # sufficient to remove the snap from the ISO.
+        # for snap_state_config_info in snap_state_config_list:
+        #     snap_state_config = snap_state_config_info.configuration
+        #     remove_snap_state(snap_name, snap_state_config)
 
         #
         # (2) Snap Seed

@@ -2,6 +2,14 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean24
+- Fix definitivo de la página Snaps: `remove_snaps()` ya no invoca
+  `remove_snap_state()`, de modo que el `state.json` de snapd nunca se
+  reescribe al desinstalar snaps (reproducido: quitar firefox y
+  thunderbird dejaba sin montar el instalador en la sesión viva). Las
+  referencias residuales en state.json son inofensivas; los archivos y
+  las entradas de seed.yaml sí se eliminan.
+
 ## cubicclean23
 - Página Snaps (snaps_page.py, código upstream) corregida:
   - `leave('next')` ya no ejecuta load/remove/update si `total_picks == 0`;

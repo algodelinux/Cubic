@@ -1,6 +1,10 @@
-# Cubic + cubic-clean 23
+# Cubic + cubic-clean 24
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+
+## Novedades de cubicclean24
+
+- **Fix definitivo de la página Snaps**: al desinstalar un snap ya **no se edita el `state.json` de snapd** (era la causa de que el instalador dejara de arrancar tras quitar Firefox/Thunderbird). Snapd no tolera ediciones manuales de su registro interno; en cambio, mantener referencias a snaps sin archivos es inofensivo (la ISO de fábrica ya lo hace). Para quitar un snap basta borrar sus archivos y su entrada en `seed.yaml`, que es lo único que hace la página ahora.
 
 ## Novedades de cubicclean23
 
@@ -33,7 +37,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean23_all.deb
+sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean24_all.deb
 ```
 
 ## Qué incluye
