@@ -17,7 +17,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BASE_VERSION="2026.09.110-release~202609120048~ubuntu24.04.1"
-SUFFIX="${1:-+cubicclean24}"
+SUFFIX="${1:-+cubicclean25}"
 PPA_URL="https://ppa.launchpadcontent.net/cubic-wizard/release/ubuntu/pool/main/c/cubic"
 NEW_VERSION="${BASE_VERSION}${SUFFIX}"
 

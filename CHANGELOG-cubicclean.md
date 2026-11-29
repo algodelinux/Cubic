@@ -2,6 +2,17 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean25
+- Corregido «Unable to test the generated disk image» en la página Test:
+  - `host_has_virtualization_support()` ahora exige además que `/dev/kvm`
+    sea accesible (lectura/escritura) por el usuario; si no, la prueba se
+    ejecuta sin `-enable-kvm` en vez de fallar (antes solo comprobaba los
+    flags vmx/svm del CPU, y sin permiso sobre /dev/kvm QEMU salía con
+    error y la página mostraba el mensaje genérico).
+  - Las variantes de comando sin soporte GTK añaden `-display none`
+    (antes QEMU intentaba abrir su pantalla por defecto y terminaba con
+    error cuando `qemu-system-gui` no estaba instalado).
+
 ## cubicclean24
 - Fix definitivo de la página Snaps: `remove_snaps()` ya no invoca
   `remove_snap_state()`, de modo que el `state.json` de snapd nunca se

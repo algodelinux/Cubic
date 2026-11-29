@@ -1,6 +1,10 @@
-# Cubic + cubic-clean 24
+# Cubic + cubic-clean 25
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+
+## Novedades de cubicclean25
+
+- **Corregido "Unable to test the generated disk image"**: la prueba con QEMU ya no usa `-enable-kvm` cuando `/dev/kvm` no es accesible por el usuario (antes bastaba que el CPU soportara virtualización para usar KVM, y si el usuario no estaba en el grupo `kvm`, QEMU terminaba con error). Y cuando no hay soporte GTK, QEMU arranca ahora con `-display none` en lugar de fallar al intentar abrir su pantalla gráfica por defecto.
 
 ## Novedades de cubicclean24
 
@@ -37,7 +41,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean24_all.deb
+sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean25_all.deb
 ```
 
 ## Qué incluye
