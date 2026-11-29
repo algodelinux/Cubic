@@ -123,7 +123,7 @@ def _start_emulator():
             ' -display gtk,zoom-to-fit=on'
             ' -device intel-hda'
             ' -device hda-duplex'
-            f' -drive format=raw,file="{custom_iso_file_path}",read-only=on')
+            f' -drive format=raw,media=cdrom,file="{custom_iso_file_path}"')
     elif is_virtualization_supported:
         logger.log_value('Warning', f'{BOLD_RED}System does not support GTk display{NORMAL}')
         command = (
@@ -136,7 +136,7 @@ def _start_emulator():
             ' -display none'
             ' -device intel-hda'
             ' -device hda-duplex'
-            f' -drive format=raw,file="{custom_iso_file_path}",read-only=on')
+            f' -drive format=raw,media=cdrom,file="{custom_iso_file_path}"')
     elif is_gtk_display_supported:
         logger.log_value('Warning', f'{BOLD_RED}System does not support virtualization{NORMAL}')
         command = (
@@ -147,7 +147,7 @@ def _start_emulator():
             ' -display gtk,zoom-to-fit=on'
             ' -device intel-hda'
             ' -device hda-duplex'
-            f' -drive format=raw,file="{custom_iso_file_path}",read-only=on')
+            f' -drive format=raw,media=cdrom,file="{custom_iso_file_path}"')
     else:
         logger.log_value('Warning', f'{BOLD_RED}System does not support virtualization{NORMAL}')
         logger.log_value('Warning', f'{BOLD_RED}System does not support GTk display{NORMAL}')
@@ -159,7 +159,7 @@ def _start_emulator():
             ' -display none'
             ' -device intel-hda'
             ' -device hda-duplex'
-            f' -drive format=raw,file="{custom_iso_file_path}",read-only=on')
+            f' -drive format=raw,media=cdrom,file="{custom_iso_file_path}"')
 
     # Start the emulator.
     process = execute_asynchronous(command)

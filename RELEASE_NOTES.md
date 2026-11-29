@@ -1,6 +1,10 @@
-# Cubic + cubic-clean 26
+# Cubic + cubic-clean 27
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+
+## Novedades de cubicclean27
+
+- **Fix correcto de la prueba de la ISO**: QEMU adjunta ahora la imagen como CD-ROM (`media=cdrom`) en los cuatro modos de arranque. Antes la montaba como disco duro (ide-hd), lo que exigía abrirla en escritura: fallaba con "Failed to get write lock" si otro proceso tenía la ISO abierta, y con "Block node is read-only" en modo solo lectura. Como CD-ROM es de solo lectura por diseño, la prueba ya no depende de bloqueos de archivo.
 
 ## Novedades de cubicclean26
 
@@ -45,7 +49,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean26_all.deb
+sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean27_all.deb
 ```
 
 ## Qué incluye

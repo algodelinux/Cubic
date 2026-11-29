@@ -2,6 +2,13 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean27
+- Prueba de la ISO (emulator.py): la imagen se adjunta como CD-ROM
+  (`media=cdrom`) en lugar de disco duro. El ide-hd original exigía abrir
+  la ISO en escritura ("Failed to get write lock") y con `read-only=on`
+  fallaba de raíz ("Initialization of device ide-hd failed: Block node
+  is read-only"). Se retira `read-only=on` (implícito en media=cdrom).
+
 ## cubicclean26
 - Prueba de la ISO (emulator.py): QEMU abre la imagen con
   `read-only=on`. Antes pedía bloqueo de escritura sobre la ISO y
