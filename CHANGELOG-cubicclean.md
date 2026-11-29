@@ -2,6 +2,12 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean26
+- Prueba de la ISO (emulator.py): QEMU abre la imagen con
+  `read-only=on`. Antes pedía bloqueo de escritura sobre la ISO y
+  fallaba ("Failed to get write lock", mostrado como "Unable to test
+  the generated disk image") si otro proceso tenía el archivo abierto.
+
 ## cubicclean25
 - Corregido «Unable to test the generated disk image» en la página Test:
   - `host_has_virtualization_support()` ahora exige además que `/dev/kvm`
