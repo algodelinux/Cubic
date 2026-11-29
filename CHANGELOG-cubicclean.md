@@ -2,6 +2,16 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean28
+- Página Snaps: al seleccionar snaps para su eliminación, se instala en
+  la capa live `etc/systemd/system/cubic-remove-snaps.service`
+  (habilitado para multi-user.target) más el guion
+  `usr/local/sbin/cubic-remove-snaps.sh`, que espera a que snapd esté
+  listo y ejecuta `snap remove --purge` sobre los snaps seleccionados
+  en cada arranque de la sesión viva. Es la única vía segura para que
+  los snaps eliminados desaparezcan también del `snap list` vivo:
+  el state.json solo puede modificarlo el propio snapd.
+
 ## cubicclean27
 - Prueba de la ISO (emulator.py): la imagen se adjunta como CD-ROM
   (`media=cdrom`) en lugar de disco duro. El ide-hd original exigía abrir

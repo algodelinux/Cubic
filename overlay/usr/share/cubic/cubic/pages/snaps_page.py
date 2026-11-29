@@ -112,6 +112,11 @@ snap_file_path_dict = None
 snap_state_modified_ids = set()
 snap_seed_modified_ids = set()
 
+# The names of the snap packages selected for removal. They are removed
+# from the live environment at first boot, by snapd itself (see
+# install_live_removal_service()).
+removed_snap_names = []
+
 # ----------------------------------------------------------------------
 # Global values used to display status messages
 # ----------------------------------------------------------------------
@@ -562,6 +567,20 @@ def leave(action, new_page=None):
             return 'error'  # Stay on this page.
 
         # --------------------------------------------------------------
+        # Schedule the removal of the selected snaps on the first boot
+        # of the live session
+        # --------------------------------------------------------------
+
+        # snapd's state.json can only be modified safely by snapd
+        # itself, so the selected snaps are removed from the live
+        # environment at first boot, after snapd is ready.
+
+        is_error = install_live_removal_service()
+        if is_error:
+            displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=False)
+            return 'error'  # Stay on this page.
+
+        # --------------------------------------------------------------
         # Display the results
         # --------------------------------------------------------------
 
@@ -689,6 +708,89 @@ def on_toggled__snaps_page__select_check_button(widget, row):
 # ----------------------------------------------------------------------
 
 # N/A
+
+def install_live_removal_service():
+    """
+    Install a systemd oneshot service into the live environment that
+    removes the snap packages selected in this page. snapd's state.json
+    can only be modified safely by snapd itself, so the removal is
+    performed by snapd at every boot of the live session, after snapd
+    is ready. The service is silent and idempotent.
+
+    Returns:
+    is_error : bool
+        True if an error occurred, false otherwise.
+    """
+
+    if not removed_snap_names:
+        return False  # (No Error)
+
+    live_directory = model.project.custom_live_directory
+    if not live_directory:
+        logger.log_value('Warning. There is no live environment in which to install the snap removal service', 'Nothing to do')
+        return False  # (No Error)
+
+    snap_names_text = ' '.join(sorted(removed_snap_names))
+    logger.log_value('Schedule the removal of snap packages on the first boot of the live session', snap_names_text)
+
+    # The removal script waits for snapd, then removes each snap.
+    script_text = (
+        '#!/bin/sh\n'
+        '# Created by Cubic: remove the snap packages that were selected\n'
+        '# for removal in the Snaps page. snapd\'s state.json can only be\n'
+        '# modified safely by snapd itself, so this runs at every boot of\n'
+        '# the live session, after snapd is ready.\n'
+        '\n'
+        '# Wait for snapd to be ready (up to 30 seconds).\n'
+        'n=0\n'
+        'until snap version >/dev/null 2>&1 || [ "$n" -ge 15 ]; do\n'
+        '    n=$((n+1))\n'
+        '    sleep 2\n'
+        'done\n'
+        '\n'
+        '# Remove the snap packages.\n'
+        f'for snap_name in {snap_names_text}; do\n'
+        '    snap remove --purge "$snap_name" >/dev/null 2>&1 || true\n'
+        'done\n')
+
+    service_text = (
+        '[Unit]\n'
+        'Description=Remove snap packages selected for removal in Cubic\n'
+        'After=snapd.service snapd.seeded.service\n'
+        'Wants=snapd.service\n'
+        '\n'
+        '[Service]\n'
+        'Type=oneshot\n'
+        'ExecStart=/usr/local/sbin/cubic-remove-snaps.sh\n'
+        '\n'
+        '[Install]\n'
+        'WantedBy=multi-user.target\n')
+
+    # Write the working files to the temporary directory.
+    script_working_file_path = os.path.join(model.project.custom_temp_directory, 'cubic-remove-snaps.sh')
+    service_working_file_path = os.path.join(model.project.custom_temp_directory, 'cubic-remove-snaps.service')
+    with open(script_working_file_path, 'w', encoding='utf-8') as file:
+        file.write(script_text)
+    with open(service_working_file_path, 'w', encoding='utf-8') as file:
+        file.write(service_text)
+    os.chmod(script_working_file_path, 0o755)
+
+    # Copy the files into the live environment. The copy-path command
+    # ensures parent directories exist.
+    script_target_file_path = os.path.join(live_directory, 'usr', 'local', 'sbin', 'cubic-remove-snaps.sh')
+    service_target_file_path = os.path.join(live_directory, 'etc', 'systemd', 'system', 'cubic-remove-snaps.service')
+    wants_target_file_path = os.path.join(live_directory, 'etc', 'systemd', 'system', 'multi-user.target.wants', 'cubic-remove-snaps.service')
+    is_error = copy_file(script_working_file_path, script_target_file_path, user='root')
+    if is_error: return True  # Error
+    is_error = copy_file(service_working_file_path, service_target_file_path, user='root')
+    if is_error: return True  # Error
+
+    # Enable the service for the multi-user target.
+    is_error = copy_file(service_working_file_path, wants_target_file_path, user='root')
+    if is_error: return True  # Error
+
+    return False  # (No Error)
+
 
 def cleanup_snap_working_files():
     """
@@ -1101,6 +1203,7 @@ def remove_snaps():
         if not is_selected: continue
 
         selection_number += 1
+        removed_snap_names.append(snap_name)
 
         displayer.update_status('snaps_page__overview', PROCESSING)
         text_a_number = constructor.number_as_text(selection_number)
