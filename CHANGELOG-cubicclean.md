@@ -2,6 +2,20 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean23
+- Página Snaps (snaps_page.py, código upstream) corregida:
+  - `leave('next')` ya no ejecuta load/remove/update si `total_picks == 0`;
+    antes, pasar por la página sin seleccionar nada reescribía y reformateaba
+    `state.json` y `seed.yaml` de snapd (posible corrupción del arranque de
+    snaps en la ISO generada, instalador inaccesible).
+  - `update_snap_configurations()` solo guarda las configuraciones
+    realmente modificadas (seguimiento por `id()`).
+  - Limpieza de `state.json.tmp` y `seed.yaml.tmp` al salir de la página
+    (antes acababan dentro del squashfs).
+  - Al mover archivos de un snap seleccionado se excluyen los que
+    coinciden con un nombre de snap más largo (quitar `snapd` ya no
+    arrastra archivos de `snapd-desktop-integration`).
+
 ## cubicclean22
 - Bloque 9 endurecido: `find` limitado a `*.snap.old*` con `-maxdepth 1`
   (nunca borra `.snap` activos ni nada del semillero `/var/lib/snapd/seed`),
