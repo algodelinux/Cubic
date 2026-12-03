@@ -2,6 +2,15 @@
 
 Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
+## cubicclean29
+- Conversión del repositorio en proyecto independiente: se vendoriza el
+  árbol COMPLETO de fuentes (texto) del asistente en `overlay/` (~100
+  archivos: Python, UI, comandos, policy, docs), con los parches 22-28 ya
+  integrados. Los binarios inmutables (PNG, changelog.gz, empty.squashfs)
+  se excluyen y siguen viniendo de la base anclada del PPA
+  (ASSET_BASE_VERSION en scripts/build-deb.sh). README reescrito con el
+  posicionamiento y modelo del proyecto.
+
 ## cubicclean28
 - Página Snaps: al seleccionar snaps para su eliminación, se instala en
   la capa live `etc/systemd/system/cubic-remove-snaps.service`

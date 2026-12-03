@@ -1,6 +1,10 @@
-# Cubic + cubic-clean 28
+# Cubic + cubic-clean 29
 
 Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+
+## Novedades de cubicclean29
+
+- **Conversión en proyecto independiente**: el repositorio contiene ahora el árbol completo de fuentes del asistente (código, UI, comandos, políticas y traducciones), con todos los arreglos acumulados integrados. Ya no es una capa de diferencias sobre el paquete oficial: la base está anclada y el código evoluciona aquí. Los activos binarios inmutables (iconos, manual, `empty.squashfs`) se toman de la base anclada del PPA.
 
 ## Novedades de cubicclean28
 
@@ -53,7 +57,7 @@ Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa d
 ## Instalación
 
 ```bash
-sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean28_all.deb
+sudo apt install ./cubic_2026.09.110-release~202609120048~ubuntu24.04.1+cubicclean29_all.deb
 ```
 
 ## Qué incluye

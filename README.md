@@ -1,108 +1,65 @@
 # Cubic + cubic-clean
 
-Fork personal de [Cubic (Custom Ubuntu ISO Creator)](https://github.com/PJ-Singh-001/Cubic)
-de PJ Singh, con la integración completa de **cubic-clean**, una utilidad de
-limpieza del sistema de archivos personalizado que reduce el tamaño de la ISO
-final.
+Proyecto independiente de creación de ISOs personalizadas de Ubuntu/Xubuntu,
+derivado de [Cubic (Custom Ubuntu ISO Creator)](https://github.com/PJ-Singh-001/Cubic)
+de PJ Singh. Cubic es software libre (GPLv3); este proyecto mantiene y evoluciona
+su propio árbol de fuentes.
 
-Basado en la versión **2026.09.110** del PPA oficial (`ppa:cubic-wizard/release`).
+> **Modelo del repositorio**: contiene el árbol **completo de fuentes**
+> (código Python, UI, comandos, políticas, traducciones) en `overlay/`, listo
+> para construir el `.deb` con `scripts/build-deb.sh` (lo hace el CI de GitHub
+> en cada release). Solo los activos binarios inmutables (iconos PNG, manual
+> comprimido, `empty.squashfs`) se toman de una base anclada del PPA oficial:
+> **no se sigue a upstream**, la base está clavada en `2026.09.110` y el
+> código evoluciona aquí.
 
-> **Nota**: el código fuente oficial de Cubic se mantiene en Launchpad; el
-> repositorio de GitHub de upstream solo contiene el README. Este repositorio
-> contiene la **capa de archivos modificados y añadidos** (`overlay/`) y un
-> script que la aplica sobre el paquete oficial para construir el `.deb`
-> resultante.
+## Novedades respecto al Cubic original
 
-## Mejoras integradas (cubic-clean)
+### Página "Clean up" + cubic-clean
+- Nueva página del asistente entre *Customize* y *Prepare*, con limpieza
+  **síncrona** del sistema de archivos (apt, logs, documentación, locales,
+  cachés, kernels huérfanos, snaps, firmware y temas).
+- `cubic-clean`: script con bloques independientes, modo informe y CLI
+  (`--bloques`, `--todos`, `--informe`).
 
-### Nueva página del asistente "Clean up"
-- Al pulsar **Next** en la página *Customize* se abre una nueva página de
-  limpieza, integrada en el flujo del asistente (Customize → **Clean up** →
-  Prepare).
-- Una casilla por bloque de limpieza, con las opciones **recomendadas
-  marcadas por defecto** (bloques 1, 2, 4-7). La eliminación de documentación
-  (bloque 3), kernels huérfanos (8) y snaps (9) queda **sin marcar**.
-- La limpieza se ejecuta de forma **síncrona** (`pkexec` + `clean-root` +
-  `chroot`): el asistente no continúa hasta que termina, garantizando que el
-  squashfs se genera con el sistema de archivos estable (evita ISOs
-  inconsistentes con kernel panic).
-- La página informa del resultado y de los MB liberados.
+### Página "Snaps" corregida
+- Ya no reescribe el `state.json` ni el `seed.yaml` de snapd si no se
+  selecciona ningún snap, y **nunca edita el `state.json`**: era la causa de
+  ISOs sin instalador (snapd descarta el registro editado a mano y no monta
+  ningún snap).
+- Limpieza de sus archivos temporales `.tmp` al salir de la página.
+- Al borrar un snap no arrastra los archivos de snaps con nombre más largo.
+- Los snaps seleccionados se eliminan de verdad en el primer arranque de la
+  sesión viva mediante un servicio silencioso (`cubic-remove-snaps.service`)
+  que ejecuta `snap remove` cuando snapd está listo.
 
-### cubic-clean v3 (script de limpieza)
-- Bloques: caché de APT, logs/temporales, documentación, locales, cachés de
-  Python, cachés de pip/npm, apport/whoopsie, kernels huérfanos, snaps,
-  firmware y temas.
-- Modos: interactivo, `--bloques=LISTA`, `--todos`, `--informe`, `--ayuda`.
-- El bloque de kernels solo purga kernels **huérfanos** (sin imagen
-  `vmlinuz-*`/`initrd.img-*` en `/boot`); los kernels con imagen de arranque
-  **nunca** se eliminan.
-- Accesible también desde el menú contextual del terminal de la página
-  *Customize* y manualmente dentro del entorno virtual.
+### Página "Test" corregida ("Unable to test the generated disk image")
+- No usa KVM si `/dev/kvm` no es accesible por el usuario (antes bastaba que
+  el CPU soportara virtualización).
+- Sin soporte GTK, QEMU arranca con `-display none`.
+- La ISO se prueba como **CD-ROM** (`media=cdrom`): antes se montaba como
+  disco duro y fallaba con "Failed to get write lock" o
+  "Block node is read-only".
 
-### Mejoras de rendimiento en la página Generate
-- Cálculo del checksum de la ISO con `md5sum` en subproceso (más rápido que
-  el método en Python), con barra de progreso basada en los contadores de
-  E/S del proceso (`/proc/<pid>/io`, alternativa `/proc/<pid>/fdinfo`) y
-  respaldo en Python con búfer de 4 MiB.
-- Todas las barras de progreso permanecen **ocultas hasta que comienza su
-  paso**, y se ocultan al terminar (OK o error).
+## Instalación
 
-### Soporte de traducciones
-- Las cadenas añadidas por cubic-clean (página "Clean up" y checksum de la
-  ISO) usan el dominio gettext **`cubic-clean`**, separado del dominio de
-  Cubic original, con el **inglés como idioma fuente**.
-- La página del asistente aplica las traducciones al mostrarse: con el
-  sistema en español, los textos de la página de limpieza aparecen en
-  español; en cualquier otro idioma sin traducir se muestran en inglés.
-- Las traducciones viven en `po/` (`cubic-clean.pot` es la plantilla;
-  `es.po` la traducción al español) y se compilan a
-  `/usr/share/locale/<idioma>/LC_MESSAGES/cubic-clean.mo` durante la
-  construcción del paquete.
-- Para añadir un idioma: copia `po/cubic-clean.pot` a `po/<idioma>.po`,
-  traduce los `msgstr` y vuelve a construir el paquete. No hace falta
-  tocar el código.
-- El CLI `cubic-clean` (terminal de la página *Customize*) también es
-  traducible: gettext nativo de bash (`$"..."`) con **español como
-  idioma fuente**. Los catálogos se instalan junto al script
-  (`commands/locale/`), que el entorno virtual ya monta, así que no se
-  toca el rootfs. Sin catálogo o con locale `C`, la salida es la de
-  siempre en español. Diseño y detalles en
-  [docs/estudio-traduccion-cli.md](docs/estudio-traduccion-cli.md).
-
-## Construcción del paquete
+Descarga el `.deb` de [Releases](https://github.com/algodelinux/Cubic/releases)
+e instala con:
 
 ```bash
-bash scripts/build-deb.sh            # cubic_...+cubicclean16_all.deb
-bash scripts/build-deb.sh +miversion # sufijo personalizado
 sudo apt install ./cubic_*_all.deb
 ```
 
-El script descarga el paquete oficial del PPA, superpone `overlay/`,
-regenera los metadatos (versión, md5sums, Installed-Size) y construye el
-`.deb`. Los archivos binarios no modificados (iconos, etc.) provienen del
-paquete oficial.
+## Desarrollo y releases
 
-## Documentación de cubic-clean
+- `overlay/`: árbol completo de fuentes que se empaqueta.
+- `po/`: traducciones de cubic-clean (se compilan al construir).
+- `scripts/build-deb.sh`: construcción del paquete.
+- Para publicar una versión: actualizar el sufijo en `scripts/build-deb.sh`,
+  el `TAG`/título en `.github/workflows/release.yml`, `RELEASE_NOTES.md` y
+  `CHANGELOG-cubicclean.md`; el CI construye y publica el release.
 
-Ver [`overlay/usr/share/doc/cubic/cubic-clean.ES.md`](overlay/usr/share/doc/cubic/cubic-clean.ES.md).
+## Créditos y licencia
 
-## Volver al Cubic original
-
-```bash
-sudo apt install --allow-downgrades cubic=2026.09.110-release~202609120048~ubuntu24.04.1
-```
-
-## Licencia
-
-Cubic está licenciado bajo la **GPLv3**. Esta modificación se distribuye
-bajo la misma licencia, con los créditos y el copyright originales
-conservados en los archivos modificados. Véase
-[LICENSE](https://www.gnu.org/licenses/gpl-3.0.html) y el copyright de
-PJ Singh <psingh.cubic@gmail.com> en los archivos fuente.
-## Contribuir
-
-- **Añadir un idioma** es la contribución más fácil y útil: copia
-  `po/cubic-clean.pot` a `po/<idioma>.po`, traduce y envía un PR. Todas
-  las instrucciones están en [CONTRIBUTING.md](CONTRIBUTING.md).
-- Estudio sobre la traducción del CLI (terminal):
-  [docs/estudio-traduccion-cli.md](docs/estudio-traduccion-cli.md).
+- Cubic original: PJ Singh (https://github.com/PJ-Singh-001/Cubic), GPLv3.
+- Este proyecto conserva la licencia GPLv3 y los créditos del original.

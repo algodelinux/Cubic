@@ -2,9 +2,14 @@
 # ============================================================================
 # build-deb.sh
 #
-# Construye el paquete .deb de Cubic con la integración de cubic-clean a
-# partir del paquete oficial del PPA y la capa de archivos modificados
-# de este repositorio (overlay/).
+# Construye el paquete .deb de "Cubic + cubic-clean".
+#
+# Este repositorio es un proyecto independiente: contiene el árbol COMPLETO
+# de fuentes del asistente (código Python, UI, comandos, políticas, docs).
+# Únicamente los "activos binarios" que no cambian (iconos PNG, página de
+# manual comprimida, empty.squashfs) se toman de un paquete base del PPA
+# oficial, anclado a una versión fija (ASSET_BASE_VERSION). No se sigue a
+# upstream: la base está clavada y el código es 100% nuestro.
 #
 # Uso:
 #   bash scripts/build-deb.sh [sufijo-versión]
@@ -16,23 +21,25 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-BASE_VERSION="2026.09.110-release~202609120048~ubuntu24.04.1"
-SUFFIX="${1:-+cubicclean28}"
+ASSET_BASE_VERSION="2026.09.110-release~202609120048~ubuntu24.04.1"
+SUFFIX="${1:-+cubicclean29}"
 PPA_URL="https://ppa.launchpadcontent.net/cubic-wizard/release/ubuntu/pool/main/c/cubic"
-NEW_VERSION="${BASE_VERSION}${SUFFIX}"
+NEW_VERSION="${ASSET_BASE_VERSION}${SUFFIX}"
 
 WORK=$(mktemp -d /tmp/cubic-clean-build.XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
 PKG="$WORK/cubic-pkg"
 
-echo "==> Descargando Cubic oficial (${BASE_VERSION})..."
-curl -fsSL -A "apt/2.7" "${PPA_URL}/cubic_${BASE_VERSION}_all.deb" -o "$WORK/cubic.deb"
+echo "==> Descargando base de activos binarios (${ASSET_BASE_VERSION})..."
+curl -fsSL -A "apt/2.7" "${PPA_URL}/cubic_${ASSET_BASE_VERSION}_all.deb" -o "$WORK/cubic.deb"
 
-echo "==> Extrayendo paquete..."
+echo "==> Extrayendo activos..."
 dpkg-deb -x "$WORK/cubic.deb" "$PKG"
 dpkg-deb -e "$WORK/cubic.deb" "$PKG/DEBIAN"
 
-echo "==> Superponiendo archivos modificados (overlay/)..."
+echo "==> Aplicando el árbol de fuentes del repositorio (overlay/)..."
+# El árbol del repositorio sustituye por completo al código base: contiene
+# todas las fuentes del proyecto independiente.
 rsync -a overlay/ "$PKG/"
 
 echo "==> Compilando traducciones (po/)..."

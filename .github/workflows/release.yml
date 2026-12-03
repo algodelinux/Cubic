@@ -25,13 +25,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="cubicclean28"
+          TAG="cubicclean29"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "The release already exists; uploading the asset again."
             gh release upload "$TAG" cubic_*_all.deb --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" cubic_*_all.deb \
-              --title "Cubic + cubic-clean 28" \
+              --title "Cubic + cubic-clean 29" \
               --notes-file RELEASE_NOTES.md \
               --repo "$GITHUB_REPOSITORY"
           fi
