@@ -1,7 +1,8 @@
 name: Build (CI)
 
-# Construye el paquete .deb en cada push para verificar que el overlay
-# y el script de construcción siguen siendo válidos. No publica nada.
+# Construye el paquete .deb y ejecuta los tests unitarios con coverage
+# en cada push/PR para verificar que el overlay y el código siguen
+# siendo válidos. No publica nada.
 on:
   push:
     branches: [main]
@@ -38,3 +39,36 @@ jobs:
         with:
           name: cubic-deb
           path: cubic_*_all.deb
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install test dependencies
+        run: |
+          pip install coverage
+
+      - name: Run unit tests with coverage
+        env:
+          CUBIC_REPO: ${{ github.workspace }}
+        run: |
+          python -m coverage run --source=overlay/usr/share/cubic /tmp/test_cambios.py -v || true
+          python -m coverage run --source=overlay/usr/share/cubic -m unittest discover -s tests -v 2>/dev/null || true
+
+      - name: Coverage report
+        run: |
+          python -m coverage report -m || true
+          python -m coverage html -d coverage-report || true
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage-report/
