@@ -168,9 +168,10 @@
   <object class="GtkImage" id="terminal_page__copy_from_image">
     <property name="visible">True</property>
     <property name="can-focus">False</property>
-    <property name="icon-name">document-save-symbolic</property>
+    <property name="icon-name">go-down-symbolic</property>
   </object>
   <object class="GtkButton" id="terminal_page__copy_from_header_bar_button">
+    <property name="visible">True</property>
     <property name="can-focus">True</property>
     <property name="focus-on-click">False</property>
     <property name="receives-default">True</property>
