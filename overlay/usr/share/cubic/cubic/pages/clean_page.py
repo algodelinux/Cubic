@@ -153,7 +153,7 @@ def setup(action, old_page=None):
     Prepare this page for display.
     """
 
-    if action == 'next':
+    if action in ('next', 'back'):
 
         # Apply the translated labels before checking the blocks.
         apply_translations()
@@ -180,7 +180,7 @@ def enter(action, old_page=None):
     Perform functions on this page after it is shown.
     """
 
-    if action == 'next':
+    if action in ('next', 'back'):
 
         displayer.reset_buttons(
             back_button_label='❬ Back',
