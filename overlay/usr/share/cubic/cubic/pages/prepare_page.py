@@ -41,6 +41,7 @@
 import collections
 import glob
 import os
+import shutil
 import platform
 import re
 import string
@@ -431,7 +432,61 @@ def create_boot_kernel_details_list():
     logger.log_value('Boot kernel search directories', directories)
     kernel_details_list = create_kernel_details_list(*directories)
 
+    if not kernel_details_list:
+        # No valid kernels in the customized disk; try restoring them
+        # from the original ISO (mounted temporarily on source-disk).
+        add_message_to_boot_kernels_box('No valid kernels in custom-disk; restoring from the original disk image...')
+        kernel_details_list = restore_kernels_from_original_iso(directories)
+
     return kernel_details_list
+
+
+def restore_kernels_from_original_iso(directories):
+    """
+    Mount the original ISO on source-disk, copy the kernel files
+    (vmlinuz*/initrd*) into custom-disk, unmount, and rebuild the kernel
+    details list.
+    """
+
+    original_iso_file_path = model.application.iso_file_path
+    if not original_iso_file_path and model.original.iso_directory and model.original.iso_file_name:
+        original_iso_file_path = os.path.join(model.original.iso_directory, model.original.iso_file_name)
+
+    if not original_iso_file_path or not os.path.isfile(original_iso_file_path):
+        logger.log_value('Original ISO not available, cannot restore kernels', original_iso_file_path)
+        return []
+
+    casper_directory = model.layout.casper_directory or 'casper'
+    source_directory = os.path.join(model.project.iso_mount_point, casper_directory)
+    target_directory = os.path.join(model.project.custom_disk_directory, casper_directory)
+
+    mounted = False
+    try:
+        if not iso_utilities.is_mounted(model.project.iso_mount_point):
+            file_utilities.make_directory(model.project.iso_mount_point)
+            user_id = os.getuid()
+            group_id = os.getgid()
+            iso_utilities.mount(original_iso_file_path, model.project.iso_mount_point, user_id, group_id)
+            mounted = True
+
+        if os.path.isdir(source_directory):
+            file_utilities.make_directories(target_directory)
+            for pattern in ('vmlinuz*', 'initrd*'):
+                for source_file_path in glob.glob(os.path.join(source_directory, pattern)):
+                    if os.path.isfile(source_file_path):
+                        target_file_path = os.path.join(target_directory, os.path.basename(source_file_path))
+                        add_message_to_boot_kernels_box(f'Restoring {os.path.basename(source_file_path)} from the original disk image...')
+                        shutil.copy(source_file_path, target_file_path)
+    except Exception as exception:
+        logger.log_value('Error restoring kernels from the original ISO', exception)
+    finally:
+        if mounted:
+            try:
+                iso_utilities.unmount(model.project.iso_mount_point)
+            except Exception as exception:
+                logger.log_value('Error unmounting the original ISO', exception)
+
+    return create_kernel_details_list(*directories)
 
 
 def create_kernel_details_list(*directories):
