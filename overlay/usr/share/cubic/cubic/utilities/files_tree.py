@@ -864,7 +864,13 @@ class FilesTree:
         # OSError (too many levels of symbolic links) and an endless scan.
         if os.path.isdir(full_file_path) and not os.path.islink(full_file_path):
 
-            file_names = os.listdir(full_file_path)
+            try:
+                file_names = os.listdir(full_file_path)
+            except OSError as exception:
+                # Skip directories that cannot be read (e.g. permission
+                # denied); listing them must not abort the whole tree.
+                logger.log_value('Unable to list directory, skipping', f'{full_file_path} ({exception})')
+                file_names = []
 
             for file_name in file_names:
 
