@@ -851,7 +851,7 @@ def get_vmlinuz_version_name(file_path):
 
     version_name = (
         _get_vmlinuz_version_name_from_file_name(file_path) or _get_vmlinuz_version_name_from_file_type(file_path)
-        or _get_vmlinuz_version_name_from_file_contents(file_path))
+        or _get_vmlinuz_version_name_from_file_contents(file_path) or "0.0.0-0")
 
     # add_message_to_boot_kernels_box(f'The version is {version_name}')
     return version_name
@@ -1193,7 +1193,7 @@ def get_initrd_version_name(file_path):
 
     version_name = (
         _get_initrd_version_name_from_file_name(file_path) or _get_initrd_version_name_from_file_contents(file_path)
-        or _get_initrd_version_name_from_file_type(file_path))
+        or _get_initrd_version_name_from_file_type(file_path) or "0.0.0-0")
 
     # add_message_to_boot_kernels_box(f'The version is {version_name}')
     return version_name
