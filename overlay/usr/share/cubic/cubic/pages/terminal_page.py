@@ -799,14 +799,9 @@ def leave(action, new_page=None):
         if model.options.update_os_release:
             update_release_descriptions()
 
-        # The terminal continues running whenever the application
-        # navigates away from the Terminal page, so the pseudo terminal
-        # process must be explicitly killed.
-        console.exit_virtual_environment()
-
-        # Delete the virtual environment lock file.
-        lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
-        result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
+        # Do NOT exit the virtual environment here: the user may come back
+        # to this page with 'back' and expects the terminal to still be running.
+        # The venv is only exited on 'back', 'back-project', and 'quit'.
 
         time.sleep(SLEEP_0250_MS)
 
