@@ -1,42 +1,51 @@
 /* Cubic - esquema de colores personalizado (paleta inspirada en Nord) */
 
-/* Botones normales: texto oscuro sobre fondo claro (alto contraste). */
+/* Botones normales: texto oscuro sobre fondo claro (alto contraste).
+   background-image: none es necesario porque el tema GTK dibuja los
+   botones con gradientes, que anularían el background-color. */
 button {
+  background-image: none;
   background-color: #d8dee9;
   color: #2e3440;
   border-color: #b8c0cc;
 }
 
 button:hover {
+  background-image: none;
   background-color: #e5e9f0;
   color: #2e3440;
 }
 
 button:active,
 button:checked {
+  background-image: none;
   background-color: #ccd3dd;
   color: #2e3440;
 }
 
 button.suggested-action {
+  background-image: none;
   background-color: #5e81ac;
   color: #ffffff;
   border-color: #5e81ac;
 }
 
 button.suggested-action:hover {
+  background-image: none;
   background-color: #81a1c1;
   color: #ffffff;
   border-color: #81a1c1;
 }
 
 button.destructive-action {
+  background-image: none;
   background-color: #bf616a;
   color: #ffffff;
   border-color: #bf616a;
 }
 
 button.destructive-action:hover {
+  background-image: none;
   background-color: #d08770;
   color: #ffffff;
   border-color: #d08770;
@@ -44,40 +53,47 @@ button.destructive-action:hover {
 
 /* Barra superior oscura con texto claro. */
 headerbar {
+  background-image: none;
   background-color: #3b4252;
   color: #eceff4;
   border-color: #2e3440;
 }
 
 headerbar button {
+  background-image: none;
   background-color: #434c5e;
   color: #eceff4;
   border-color: #4c566a;
 }
 
 headerbar button:hover {
+  background-image: none;
   background-color: #4c566a;
   color: #eceff4;
 }
 
 headerbar button:active,
 headerbar button:checked {
+  background-image: none;
   background-color: #4c566a;
   color: #ffffff;
 }
 
 headerbar button.suggested-action {
+  background-image: none;
   background-color: #5e81ac;
   color: #ffffff;
   border-color: #5e81ac;
 }
 
 headerbar button.suggested-action:hover {
+  background-image: none;
   background-color: #81a1c1;
   color: #ffffff;
 }
 
 headerbar button.destructive-action {
+  background-image: none;
   background-color: #bf616a;
   color: #ffffff;
   border-color: #bf616a;
@@ -85,11 +101,13 @@ headerbar button.destructive-action {
 
 /* Pestañas de la página de opciones. */
 stackswitcher button {
+  background-image: none;
   background-color: #d8dee9;
   color: #2e3440;
 }
 
 stackswitcher button:checked {
+  background-image: none;
   background-color: #5e81ac;
   color: #ffffff;
 }
