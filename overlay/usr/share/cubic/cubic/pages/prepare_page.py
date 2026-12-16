@@ -257,6 +257,24 @@ def enter(action, old_page=None):
                                     model.layout.squashfs_directory, \
                                     model.layout.minimal_remove_file_name)
             removable_packages_list = file_utilities.read_lines(file_path)
+        elif model.layout.minimal_manifest_file_name:
+            # Some ISOs (e.g. Xubuntu) do not ship a minimal-remove list;
+            # derive the removable packages from the minimal install
+            # manifest instead: removable = installed - minimal.manifest.
+            file_path = os.path.join(model.project.custom_disk_directory, \
+                                    model.layout.squashfs_directory, \
+                                    model.layout.minimal_manifest_file_name)
+            minimal_packages = file_utilities.read_lines(file_path)
+            minimal_packages_set = set()
+            for name in minimal_packages:
+                minimal_packages_set.add(name)
+                minimal_packages_set.add(name.rpartition(':')[0])
+            removable_packages_list = [
+                package_details[4] for package_details in model.package_details_list
+                if package_details[4] not in minimal_packages_set
+                and package_details[4].rpartition(':')[0] not in minimal_packages_set
+            ]
+            logger.log_value('Derived removable packages from the minimal manifest', len(removable_packages_list))
         else:
             removable_packages_list = []
         count = populate_package_details_list_for_minimal_install(model.package_details_list, removable_packages_list)
