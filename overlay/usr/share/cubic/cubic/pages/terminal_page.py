@@ -622,10 +622,8 @@ def enter(action, old_page=None):
 
     if action == 'back':
 
-        if is_running:
-            update_status(True)
-        else:
-            console.enter_virtual_environment(update_status)
+        # Attempt to enter the virtual environment.
+        console.enter_virtual_environment(update_status)
 
         return
 
@@ -726,7 +724,7 @@ def leave(action, new_page=None):
 
         # Do not show the Snaps page.
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -757,7 +755,7 @@ def leave(action, new_page=None):
 
     elif action == 'copy-terminal':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -777,7 +775,7 @@ def leave(action, new_page=None):
 
     elif action == 'next':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -788,7 +786,7 @@ def leave(action, new_page=None):
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
         # process must be explicitly killed.
-        # console.exit_virtual_environment()  # comentado: no matar venv en next
+        console.exit_virtual_environment()
 
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
@@ -812,7 +810,7 @@ def leave(action, new_page=None):
 
     elif action == 'quit':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -836,7 +834,7 @@ def leave(action, new_page=None):
 
         logger.log_value('Error', f'{BOLD_RED}Unknown action for leave{NORMAL}')
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -902,30 +900,6 @@ def on_clicked__terminal_page__copy_header_bar_button(widget):
     logger.log_label('Clicked terminal page copy header bar button')
 
     copy_file_chooser.open(selected_uris)
-
-
-
-    logger.log_label('Clicked terminal page copy FROM header bar button')
-
-    # Obtener el directorio actual del entorno virtual
-    current_dir = console.get_current_directory()
-    if not current_dir:
-        logger.log_value('Error', 'Unable to determine the current directory in the virtual environment')
-        return
-
-    logger.log_value('Current directory in virtual environment', current_dir)
-    model.current_directory = current_dir
-
-    # Listar archivos en el directorio actual del entorno virtual
-    # Usamos el comando directory-usage o un ls via pkexec
-    root_dir = model.project.custom_root_directory
-    program = os.path.join(model.application.directory, 'commands', 'current-directory')
-    # En su lugar, enviamos un comando ls al terminal para listar archivos
-    # y luego usamos un diálogo para seleccionar cuáles copiar
-    console.send_command_to_terminal(f'ls -1 "{current_dir}" 2>/dev/null || echo NO_FILES')
-
-    # Navegar a la página de copia inversa
-    handle_navigation('copy-from-terminal')
 
 
 def on_key_press_event__terminal_page(widget, event):
