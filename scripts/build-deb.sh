@@ -54,7 +54,7 @@ for po_file in po/*.po; do
 done
 
 echo "==> Permisos de ejecución..."
-chmod 755 "$PKG/usr/share/cubic/commands/cubic-clean"          "$PKG/usr/share/cubic/commands/clean-root"          "$PKG/usr/share/cubic/commands/start-console"          "$PKG/usr/share/cubic/cubic_wizard.py"
+chmod 755 "$PKG"/usr/share/cubic/commands/* "$PKG/usr/share/cubic/cubic_wizard.py"
 
 echo "==> Version: ${NEW_VERSION}"
 sed -i "s/^Version: .*/Version: ${NEW_VERSION}/" "$PKG/DEBIAN/control"
