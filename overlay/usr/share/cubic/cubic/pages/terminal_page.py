@@ -284,6 +284,8 @@ def setup(action, old_page=None):
     if action == 'back':
 
         # The virtual environment will be started in enter().
+        displayer.update_label('terminal_page__status_label', 'Entering the virtual environment...', False)
+        displayer.update_status_image('terminal_page__status', PROCESSING)
 
         # Determine if the Snaps page or the Project page should be
         # shown.
@@ -700,6 +702,12 @@ def leave(action, new_page=None):
         # process must be explicitly killed.
         console.exit_virtual_environment()
 
+        # Wait for machinectl to fully stop.
+        for _w in range(20):
+            time.sleep(0.25)
+            if not console.is_virtual_environment_running():
+                break
+
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
@@ -732,6 +740,12 @@ def leave(action, new_page=None):
         # navigates away from the Terminal page, so the pseudo terminal
         # process must be explicitly killed.
         console.exit_virtual_environment()
+
+        # Wait for machinectl to fully stop.
+        for _w in range(20):
+            time.sleep(0.25)
+            if not console.is_virtual_environment_running():
+                break
 
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
@@ -788,6 +802,12 @@ def leave(action, new_page=None):
         # process must be explicitly killed.
         console.exit_virtual_environment()
 
+        # Wait for machinectl to fully stop.
+        for _w in range(20):
+            time.sleep(0.25)
+            if not console.is_virtual_environment_running():
+                break
+
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
@@ -819,6 +839,12 @@ def leave(action, new_page=None):
         # process must be explicitly killed.
         console.exit_virtual_environment()
 
+        # Wait for machinectl to fully stop.
+        for _w in range(20):
+            time.sleep(0.25)
+            if not console.is_virtual_environment_running():
+                break
+
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
@@ -842,6 +868,12 @@ def leave(action, new_page=None):
         # navigates away from the Terminal page, so the pseudo terminal
         # process must be explicitly killed.
         console.exit_virtual_environment()
+
+        # Wait for machinectl to fully stop.
+        for _w in range(20):
+            time.sleep(0.25)
+            if not console.is_virtual_environment_running():
+                break
 
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
