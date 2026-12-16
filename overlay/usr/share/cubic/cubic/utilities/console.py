@@ -387,7 +387,209 @@ def _entered_virtual_environment(active_state, sub_state, job_status, job_path):
 
     terminal.set_pty(pseudo_terminal)
 
-    # (exit messages supprimidos: no mostrar al navegar con Next/Back)
+    # Display message in the terminal.
+    send_message_to_terminal(f'{BOLD_GREEN}You have entered the virtual environment.{NORMAL}')
+
+    # https://stackoverflow.com/questions/11686510/how-to-enable-transparency-in-vte-terminal
+
+    # Notify clients that the virtual environment started.
+    global status_callback
+    if status_callback: status_callback(True)
+
+    # Reset attempt.
+    global first_time
+    first_time = False
+    global attempts
+    attempts = 0
+
+
+########################################################################
+# Exit Virtual Environment Callback Functions
+########################################################################
+
+
+def subscribe_virtual_environment_exited(process_id, pseudo_terminal):
+    """
+    Subscribe virtual environment exited events, and specify the
+    callback function to be invoked when the virtual environment exits.
+    The callback function is exited_virtual_environment().
+
+    Arguments:
+    process_id : int
+        The process id of the pseudo terminal.
+    pseudo_terminal : Vte.Pty
+        The pseudo terminal.
+    """
+
+    # logger.log_label('Subscribe virtual environment exited')
+
+    # Set a function to be called when the child process exits.
+    # https://lazka.github.io/pgi-docs/#GLib-2.0/callbacks.html#GLib.ChildWatchFunc
+    # https://lazka.github.io/pgi-docs/GLib-2.0/functions.html#GLib.child_watch_add
+    logger.log_value('Subscribe to virtual environment exited events for process id', process_id)
+    # GLib.child_watch_add(GLib.PRIORITY_DEFAULT_IDLE, process_id, exited_virtual_environment, pseudo_terminal)
+    GLib.child_watch_add(GLib.PRIORITY_HIGH_IDLE, process_id, exited_virtual_environment, pseudo_terminal)
+
+    # To use the terminal.watch_child(process_id) function instead,
+    # exited_virtual_environment() must be registered as the handler for
+    # child-exited signals.
+    #
+    # logger.log_value('Watch child', process_id)
+    # terminal = model.builder.get_object('terminal_page__terminal')
+    # terminal.watch_child(process_id)
+
+
+def exited_virtual_environment(process_id, status, pseudo_terminal):
+    """
+    The callback function to be invoked when the pseudo terminal exits.
+
+    This function's arguments match the arguments for:
+    https://lazka.github.io/pgi-docs/#GLib-2.0/callbacks.html#GLib.ChildWatchFunc
+
+    GLib.spawn_close_pid() should be used on all platforms, even though
+    it doesn't do anything under UNIX.
+    https://lazka.github.io/pgi-docs/GLib-2.0/functions.html#GLib.spawn_close_pid
+    GLib.spawn_close_pid(process_id)
+
+    Arguments:
+    process_id : int
+        The process id of the pseudo terminal.
+    status : int
+        The exit status of the pseudo terminal.
+    pseudo_terminal : Vte.Pty
+        The pseudo terminal.
+    """
+
+    # References:
+    # https://stackoverflow.com/questions/1535672/how-to-interpret-status-code-in-python-commands-getstatusoutput/1535675#1535675
+    # https://lazka.github.io/pgi-docs/GLib-2.0/functions.html#GLib.spawn_check_exit_status
+    # https://docs.python.org/3/library/os.html
+
+    # Different ways to exit the terminal, and the corresponding status
+    # values:
+    #
+    # • Execute the following from outside Cubic's terminal.
+    #   $ pkexec /usr/share/cubic/commands/stop-process <pid of start-console>
+    #   status = 9
+    #
+    # • Execute the following from outside Cubic's terminal.
+    #   $ sudo kill -9 <pid of start-console>
+    #   status = 9
+    #
+    # • Execute the following from outside Cubic's terminal.
+    #   $ sudo pkill --full start-console
+    #   status = 15
+    #   $ sudo pkill --signal 9 --full start-console
+    #   status = 9
+    #
+    # • Execute the following from outside Cubic's terminal.
+    #   $ sudo machinectl terminate cubic
+    #   status = 256
+    #
+    # • Type "exit" in Cubic's terminal.
+    #   status = 0
+    #
+    # • Click Quit, Back, Next, or the window's exit control.
+    #   status = 9
+    #   Uses the exit_virtual_environment_using_kill() function.
+
+    logger.log_label('Exited virtual environment')
+
+    # The following message is printed to the terminal when the virtual
+    # environment is exited using "sudo machinectl terminate cubic":
+    #   "Container termination requested. Exiting.
+    #    Container cubic terminated by signal KILL."
+    # To prevent this message from being displayed, the terminal's
+    # pseudo terminal can be reset.
+    #
+    # In Ubuntu 20.04, Vte crashes with Segmentation fault when the
+    # terminal's Pty is set to None. Reference Bug #1877232:
+    #   https://bugs.launchpad.net/cubic/+bug/1877232.
+    #
+    # Reset the terminal's Pty.
+    # terminal = model.builder.get_object('terminal_page__terminal')
+    # terminal.set_pty(None)
+    #
+    # In Ubuntu 19.10,  Vte crashes with Segmentation fault when the
+    # terminal's Pty is set to a new uninitialized Pty():
+    #   "VTE-CRITICAL **: 19:00:44.648: int vte_pty_get_fd(VtePty*):
+    #    assertion 'priv->pty_fd != -1' failed"
+    #
+    # Set a new dummy Pty for the terminal.
+    # terminal = model.builder.get_object('terminal_page__terminal')
+    # dummy_pseudo_terminal = Pty.new_sync(PtyFlags.DEFAULT)
+    # terminal.set_pty(dummy_pseudo_terminal)
+    #
+    # To avoid both issues above, do not reset the terminal's Pty.
+
+    # The signal number that killed the process.
+    signal = status % 256  # Gets the low byte.
+
+    # The exit status of the process (only set if the signal is 0).
+    exit_code = status >> 8  # Gets the high byte.
+
+    logger.log_value('Process id', process_id)
+    logger.log_value('Pseudo terminal', pseudo_terminal.get_fd())
+    logger.log_value('Status', BOLD_CYAN + str(status) + NORMAL)
+    logger.log_value('Signal', BOLD_RED + str(signal) + NORMAL)
+    logger.log_value('Exit Code', BOLD_YELLOW + str(exit_code) + NORMAL)
+
+    # Notify clients that the virtual environment exited.
+    global status_callback
+    if status_callback: status_callback(False)
+
+    # Unsubscribe from virtual environment entered signals because the
+    # virtual environment already exited.
+    unsubscribe_virtual_environment_entered()
+
+    global MAX_ATTEMPTS
+    global first_time
+    global reenter
+    global attempts
+
+    attempts += 1
+
+    logger.log_value('MAX_ATTEMPTS', MAX_ATTEMPTS)
+    logger.log_value('First time', first_time)
+    logger.log_value('Reenter', reenter)
+    logger.log_value('Attempts', f'{BOLD_YELLOW}{attempts} of {MAX_ATTEMPTS} times{NORMAL}')
+
+    # The status is a 16-bit number:
+    # - The low byte (right byte) contains the signal number that killed
+    #   the process.
+    # - The high byte (left byte) is only set when the signal is zero.
+    #   It contains the exit status of the process.
+    #
+    # ---------  ------  ---------  --------------------------------
+    # Status     Signal  Exit Code  Note
+    # ---------  ------  ---------  --------------------------------
+    #         0       0          0  Process exited without error
+    #     1-255   1-255          0  Process terminated by signal
+    #       256       0          1  Process terminated by machinectl
+    # 257-65280       0  257-65280  Process exited with error
+    # ---------  ------  ---------  --------------------------------
+
+    # Display message in the terminal only if the user is on the terminal page.
+    is_on_terminal = model.page is not None and model.page.name == 'terminal_page'
+    if is_on_terminal and ((first_time and attempts == MAX_ATTEMPTS) or (not first_time and attempts == 1)):
+        if status == 0:
+            # The process exited normally.
+            GLib.idle_add(send_message_to_terminal, f'{BOLD_YELLOW}You have exited the virtual environment.{NORMAL}')
+        elif status >= 1 and status <= 255:
+            # The process exited due to a signal.
+            # Do not use GLib.idle_add().
+            send_message_to_terminal(f'{NEW_LINE}{BOLD_RED}You have exited the virtual environment.{NORMAL}')
+        elif status == 256:
+            # The process was terminated by machinectl terminate.
+            GLib.idle_add(send_message_to_terminal, f'{BOLD_RED}You have exited the virtual environment.{NORMAL}')
+        elif status >= 257 and status <= 65280:
+            # The process exited normally with an error code.
+            GLib.idle_add(send_message_to_terminal, f'{BOLD_YELLOW}You have exited the virtual environment.{NORMAL}')
+        else:
+            # This situation will never happen.
+            GLib.idle_add(send_message_to_terminal, f'{BOLD_BLUE}You have exited the virtual environment.{NORMAL}')
+        # Pause to allow GLib.idle_add() to display the message.
+        time.sleep(SLEEP_0250_MS)
 
     # Decide to reenter the virtual environment.
     if reenter and attempts < MAX_ATTEMPTS:
