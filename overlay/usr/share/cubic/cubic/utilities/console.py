@@ -569,8 +569,9 @@ def exited_virtual_environment(process_id, status, pseudo_terminal):
     # 257-65280       0  257-65280  Process exited with error
     # ---------  ------  ---------  --------------------------------
 
-    # Display message in the terminal.
-    if (first_time and attempts == MAX_ATTEMPTS) or (not first_time and attempts == 1):
+    # Display message in the terminal only if the user is on the terminal page.
+    is_on_terminal = model.page is not None and model.page.name == 'terminal_page'
+    if is_on_terminal and ((first_time and attempts == MAX_ATTEMPTS) or (not first_time and attempts == 1)):
         if status == 0:
             # The process exited normally.
             GLib.idle_add(send_message_to_terminal, f'{BOLD_YELLOW}You have exited the virtual environment.{NORMAL}')
