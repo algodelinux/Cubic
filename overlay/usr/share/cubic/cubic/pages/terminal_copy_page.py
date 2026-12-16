@@ -228,10 +228,17 @@ def leave(action, new_page=None):
 
         displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=False)
 
-        # Abrir diálogo para seleccionar el directorio destino en el host
-        from cubic.choosers import directory_chooser
-        destination = directory_chooser.choose_directory(
-            title='Select destination directory on this computer')
+# Abrir diálogo nativo para seleccionar el directorio destino en el host
+        from gi.repository import Gtk
+        dialog = Gtk.FileChooserDialog(
+            title="Select destination directory on this computer",
+            parent=model.builder.get_object("window"),
+            action=Gtk.FileChooserAction.SELECT_FOLDER)
+        dialog.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL,
+                           Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+        response = dialog.run()
+        destination = dialog.get_filename() if response == Gtk.ResponseType.OK else None
+        dialog.destroy()
         if not destination:
             displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=True)
             return  # Stay on this page

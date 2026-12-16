@@ -310,7 +310,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=False,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         else:
@@ -325,13 +325,13 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=False,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
         displayer.set_visible('terminal_page__copy_from_header_bar_button', True)
-        displayer.set_sensitive('terminal_page__copy_header_bar_button', False)
-        displayer.set_sensitive('terminal_page__copy_from_header_bar_button', False)
+        displayer.set_sensitive('terminal_page__copy_header_bar_button', is_running)
+        displayer.set_sensitive('terminal_page__copy_from_header_bar_button', is_running)
 
         return
 
@@ -937,6 +937,7 @@ def on_clicked__terminal_page__copy_from_header_bar_button(widget):
     console.send_command_to_terminal(f'ls -1 "{current_dir}" 2>/dev/null || echo NO_FILES')
 
     # Navegar a la página de copia inversa
+    model.copy_from_mode = True
     handle_navigation('copy-from-terminal')
 
 
