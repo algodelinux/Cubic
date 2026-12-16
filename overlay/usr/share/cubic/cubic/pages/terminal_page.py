@@ -1102,7 +1102,7 @@ def update_status(status):
 
     # Display the status.
     if True:
-        message = "<span foreground="#00aa00"><b>You are in the virtual environment.</b></span>"
+        message = '<span foreground=#00aa00><b>You are in the virtual environment.</b></span>'
         displayer.update_status_image('terminal_page__status', OK)
         displayer.update_label('terminal_page__status_label', message, False)
         displayer.update_label('terminal_page__kernel_version_label', f'kernel {model.application.kernel_version}')
