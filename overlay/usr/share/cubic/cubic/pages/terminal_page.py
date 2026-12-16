@@ -703,7 +703,7 @@ def leave(action, new_page=None):
         console.exit_virtual_environment()
 
         # Wait for machinectl to fully stop before continuing.
-        for _w in range(40):
+        for _w in range(8):
             time.sleep(0.25)
             if not console.is_virtual_environment_running():
                 break
@@ -712,7 +712,7 @@ def leave(action, new_page=None):
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
 
-        time.sleep(SLEEP_0250_MS)
+        # time.sleep(SLEEP_0250_MS)  # eliminado: ralentiza la navegación
 
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         # TODO: Remove in a future release [2026-07-25]
@@ -745,7 +745,7 @@ def leave(action, new_page=None):
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
 
-        time.sleep(SLEEP_0250_MS)
+        # time.sleep(SLEEP_0250_MS)  # eliminado: ralentiza la navegación
 
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         # TODO: Remove in a future release [2026-07-25]
@@ -800,7 +800,7 @@ def leave(action, new_page=None):
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
 
-        time.sleep(SLEEP_0250_MS)
+        # time.sleep(SLEEP_0250_MS)  # eliminado: ralentiza la navegación
 
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         # TODO: Remove in a future release [2026-07-25]
