@@ -315,7 +315,7 @@ class Configuration(ABC):
             # Blank will return False.
             return False
 
-    def get_list(self, section, key, default=[]):
+    def get_list(self, section, key, default=None):
         """
         Get the list of values corresponding to the specified section
         and key in the configuration.
@@ -337,6 +337,8 @@ class Configuration(ABC):
             configuration.
         """
 
+        if default is None:
+            default = []
         values_string = self.config_parser.get(section, key, fallback=None)
         if not values_string or not values_string.strip(): return default
 

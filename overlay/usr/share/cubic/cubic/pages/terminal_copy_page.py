@@ -87,6 +87,19 @@ def setup(action, old_page=None):
         To automatically transition to an error page.
     """
 
+    if action == 'copy-from-terminal':
+
+        # Copy files FROM the current directory in the virtual environment TO the host.
+        current_dir = model.current_directory or '/'
+        message = f'Copy files from {current_dir} (virtual environment) to this computer...'
+
+        displayer.update_label('terminal_copy_page__progress_message', message, False)
+        displayer.update_progress_bar_text('terminal_copy_page__copy_files_progress_bar', None)
+        displayer.update_progress_bar_percent('terminal_copy_page__copy_files_progress_bar', 0)
+        displayer.update_status('terminal_copy_page__progress', BLANK)
+
+        return
+
     if action == 'copy-terminal':
 
         # The selected uris and current directory are set in terminal_page.selected_uris() method.
@@ -139,6 +152,22 @@ def enter(action, old_page=None):
     error : str
         To automatically transition to an error page.
     """
+
+    if action == 'copy-from-terminal':
+
+        displayer.reset_buttons(
+            back_button_label='Cancel',
+            back_action='cancel',
+            back_button_style=None,
+            is_back_sensitive=True,
+            is_back_visible=True,
+            next_button_label='Select Destination',
+            next_action='copy-from-terminal',
+            next_button_style='suggested-action',
+            is_next_sensitive=True,
+            is_next_visible=True)
+
+        return
 
     if action == 'copy-terminal':
 
@@ -193,6 +222,71 @@ def leave(action, new_page=None):
         #       This may need to be done on the terminal_page setup function for 'cancel' and for 'copy-terminal'.
         displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
+        return
+
+    elif action == 'copy-from-terminal':
+
+        displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=False)
+
+        # Abrir diálogo para seleccionar el directorio destino en el host
+        from cubic.choosers import directory_chooser
+        destination = directory_chooser.choose_directory(
+            title='Select destination directory on this computer')
+        if not destination:
+            displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=True)
+            return  # Stay on this page
+
+        # Obtener la lista de archivos en el directorio actual del entorno virtual
+        current_dir = model.current_directory or '/'
+        root_dir = model.project.custom_root_directory
+
+        # Usar pkexec para listar archivos dentro del chroot
+        list_program = os.path.join(model.application.directory, 'commands', 'directory-usage')
+        list_cmd = ['pkexec', list_program, os.path.join(root_dir, current_dir.lstrip('/'))]
+
+        from cubic.utilities.processor import execute_synchronous_unregistered
+        process_pid, result, exit_status, signal_status = execute_synchronous_unregistered(list_cmd)
+
+        if exit_status or signal_status or not result:
+            displayer.update_label('terminal_copy_page__progress_message',
+                'Error: Unable to list files in the virtual environment.', True)
+            displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=True)
+            return
+
+        # Parsear la lista de archivos
+        file_names = [f.strip() for f in result.strip().splitlines() if f.strip()]
+        if not file_names:
+            displayer.update_label('terminal_copy_page__progress_message',
+                'No files found in the current directory of the virtual environment.', False)
+            displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=True)
+            return
+
+        logger.log_value('Files to copy from virtual environment', file_names)
+
+        # Copiar cada archivo del entorno virtual al destino en el host
+        is_error = False
+        total = len(file_names)
+        for idx, fname in enumerate(file_names):
+            src = os.path.join(root_dir, current_dir.lstrip('/'), fname)
+            dst = os.path.join(destination, fname)
+            copy_program = os.path.join(model.application.directory, 'commands', 'copy-path')
+            copy_cmd = ['pkexec', copy_program, src, dst]
+            _, _, exit_code, sig = execute_synchronous_unregistered(copy_cmd)
+            if exit_code or sig:
+                is_error = True
+                break
+            percent = int((idx + 1) * 100 / total)
+            displayer.update_progress_bar_percent('terminal_copy_page__copy_files_progress_bar', percent)
+
+        if is_error:
+            displayer.update_label('terminal_copy_page__progress_message',
+                f'Error copying files to {destination}.', True)
+            return 'error'
+
+        displayer.update_label('terminal_copy_page__progress_message',
+            f'Copied {total} file(s) from {current_dir} to {destination}.', False)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
+        time.sleep(SLEEP_1000_MS)
         return
 
     elif action == 'copy-terminal':

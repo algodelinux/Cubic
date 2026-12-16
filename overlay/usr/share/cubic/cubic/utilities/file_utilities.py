@@ -1540,19 +1540,14 @@ def select_file_in_browser(file_path):
         The file to select.
     """
 
-    command = (
-        'dbus-send'
-        ' --session'
-        # ' --print-reply'
-        ' --dest=org.freedesktop.FileManager1'
-        ' --type=method_call'
-        ' /org/freedesktop/FileManager1'
-        ' org.freedesktop.FileManager1.ShowItems'
-        f' array:string:"file://{file_path}"'
-        ' string:""')
     # logger.log_value(('Open in file browser', command)
     logger.log_value('Open in file browser', file_path)
-    os.system(command)
+    subprocess.Popen([
+        'dbus-send', '--session', '--dest=org.freedesktop.FileManager1',
+        '--type=method_call', '/org/freedesktop/FileManager1',
+        'org.freedesktop.FileManager1.ShowItems',
+        f'array:string:"file://{file_path}"', 'string:""'
+    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def open_directory_in_browser(directory):
@@ -1565,19 +1560,14 @@ def open_directory_in_browser(directory):
         The directory to open.
     """
 
-    command = (
-        'dbus-send'
-        ' --session'
-        # ' --print-reply'
-        ' --dest=org.freedesktop.FileManager1'
-        ' --type=method_call'
-        ' /org/freedesktop/FileManager1'
-        ' org.freedesktop.FileManager1.ShowFolders'
-        f' array:string:"file://{directory}"'
-        ' string:""')
     # logger.log_value(('Open in file browser', command)
     logger.log_value('Open in file browser', directory)
-    os.system(command)
+    subprocess.Popen([
+        'dbus-send', '--session', '--dest=org.freedesktop.FileManager1',
+        '--type=method_call', '/org/freedesktop/FileManager1',
+        'org.freedesktop.FileManager1.ShowFolders',
+        f'array:string:"file://{directory}"', 'string:""'
+    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def guess_mime_type(full_file_path):
