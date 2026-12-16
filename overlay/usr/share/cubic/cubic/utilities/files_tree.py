@@ -214,7 +214,7 @@ class FileEventHandlers(pyinotify.ProcessEvent):
 
 class FilesTree:
 
-    def __init__(self, root_file_paths, selection_changed, required_file_paths=None):
+    def __init__(self, root_file_paths, selection_changed, required_file_paths=None, base_directory=None):
         """
         Create a new FilesTree.
 
@@ -248,6 +248,9 @@ class FilesTree:
 
         # Set the function to call, when a tree selection changes.
         self.selection_changed = selection_changed
+
+        # The base directory that relative file paths are resolved against.
+        self.base_directory = base_directory or model.project.custom_disk_directory
 
         # Create a mapping of relative file paths to file_info's.
         self.file_map = dict()
@@ -1427,7 +1430,7 @@ class FilesTree:
             A full file path.
         """
 
-        file_path = os.path.join(model.project.custom_disk_directory, file_path)
+        file_path = os.path.join(self.base_directory, file_path)
 
         return file_path
 
@@ -1446,6 +1449,6 @@ class FilesTree:
             A relative file path.
         """
 
-        file_path = os.path.relpath(file_path, model.project.custom_disk_directory)
+        file_path = os.path.relpath(file_path, self.base_directory)
 
         return file_path

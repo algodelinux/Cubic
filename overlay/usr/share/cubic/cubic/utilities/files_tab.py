@@ -142,8 +142,11 @@ class FilesTab:
         button = model.builder.get_object(self.SHOW_ALL_FILES_HEADER_BAR_BUTTON)
         button.set_active(not bool(required_file_paths))
 
-        self.files_tree = FilesTree(root_file_paths=root_file_paths, selection_changed=self.show_pane_for_file, required_file_paths=required_file_paths)
+        self.files_tree = FilesTree(root_file_paths=root_file_paths, selection_changed=self.show_pane_for_file, required_file_paths=required_file_paths, base_directory=getattr(self, 'BASE_DIRECTORY', None))
         self.files_tree.hide_hidden_files = getattr(self, 'HIDE_HIDDEN_FILES', False)
+        # The tree is built inside the FilesTree constructor, so refilter to
+        # apply the hidden-files filter to the already-added rows.
+        self.files_tree.tree_model.refilter()
 
         # TODO: Should we save this? Could be used in FilesTab.show_pane_for_file()
         # Save the root_file paths.
@@ -1179,7 +1182,8 @@ class FilesTab:
 
     def get_full_file_path(self, file_path):
 
-        file_path = os.path.join(model.project.custom_disk_directory, file_path)
+        base_directory = getattr(self, 'BASE_DIRECTORY', None) or model.project.custom_disk_directory
+        file_path = os.path.join(base_directory, file_path)
 
         return file_path
 
@@ -1188,6 +1192,7 @@ class FilesTab:
         This method is not used.
         """
 
-        file_path = os.path.relpath(file_path, model.project.custom_disk_directory)
+        base_directory = getattr(self, 'BASE_DIRECTORY', None) or model.project.custom_disk_directory
+        file_path = os.path.relpath(file_path, base_directory)
 
         return file_path

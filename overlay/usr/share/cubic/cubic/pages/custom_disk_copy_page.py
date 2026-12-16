@@ -280,10 +280,10 @@ def copy_files(current_directory, uris):
     # previous components are thrown away and os.path.joining continues
     # from the absolute path component."
     # (See https://docs.python.org/3/library/os.path.html).
-    target_directory = os.path.abspath(os.path.join(model.project.custom_disk_directory, current_directory.strip(os.path.sep)))
+    target_directory = os.path.abspath(os.path.join(model.project.custom_root_directory, current_directory.strip(os.path.sep)))
 
     logger.log_value('The current directory is', current_directory)
-    logger.log_value('The custom disk directory is', model.project.custom_disk_directory)
+    logger.log_value('The custom root directory is', model.project.custom_root_directory)
     logger.log_value('The target directory is', target_directory)
 
     displayer.update_status('custom_disk_copy_page__progress', PROCESSING)

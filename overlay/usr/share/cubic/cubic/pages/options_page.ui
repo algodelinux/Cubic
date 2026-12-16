@@ -188,8 +188,8 @@ The &lt;tt&gt;vmlinuz&lt;/tt&gt; and &lt;tt&gt;initrd&lt;/tt&gt; file names have
                 <property name="margin-right">24</property>
                 <property name="margin-bottom">6</property>
                 <property name="hexpand">True</property>
-                <property name="label" translatable="yes">Browse the files and folders of the customized disk (custom-disk).
-Create folders and copy files into the customized disk.</property>
+                <property name="label" translatable="yes">Browse the files and folders of the customized Linux file system (custom-root).
+Create folders and copy files into the customized file system.</property>
                 <property name="use-markup">True</property>
                 <property name="wrap">True</property>
                 <property name="max-width-chars">0</property>
@@ -203,7 +203,7 @@ Create folders and copy files into the customized disk.</property>
           </object>
           <packing>
             <property name="name">page3</property>
-            <property name="title" translatable="yes">Custom disk</property>
+            <property name="title" translatable="yes">Custom root</property>
             <property name="position">3</property>
           </packing>
         </child>

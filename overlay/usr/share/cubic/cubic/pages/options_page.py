@@ -655,15 +655,18 @@ def setup_custom_disk_tab():
         header_bar.add(box)
         box.set_visible(False)
 
-    # Use the custom disk directory itself as the single root of the
-    # files tree, so the user can browse the entire custom disk.
+    # Browse the custom root directory (the customized Linux file system).
+    custom_disk_tab.BASE_DIRECTORY = model.project.custom_root_directory
+
+    # Use the custom root directory itself as the single root of the
+    # files tree, so the user can browse the entire custom root.
     custom_disk_tab.create_tree(['.'])
 
-    # Relabel the root node as "custom-disk".
+    # Relabel the root node as "custom-root".
     tree_store = custom_disk_tab.files_tree.tree_model.get_model()
     tree_iter = tree_store.get_iter_first()
     if tree_iter:
-        tree_store.set_value(tree_iter, 0, 'custom-disk')
+        tree_store.set_value(tree_iter, 0, 'custom-root')
 
 
 ########################################################################
