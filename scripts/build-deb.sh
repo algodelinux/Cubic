@@ -17,13 +17,15 @@ DISTRO="${1:-noble}"
 SUFFIX="${2:-+cubicclean30}"
 
 case "$DISTRO" in
-  jammy) ASSET_BASE_VERSION="2026.09.110-release~202609120048~ubuntu22.04.1" ;;
-  noble) ASSET_BASE_VERSION="2026.09.110-release~202609120048~ubuntu24.04.1" ;;
+  jammy) ASSET_BASE_VERSION="2026.09.110-release~202609120048~ubuntu22.04.1"; APP_VERSION="2026.12.16-release~202612160000~ubuntu22.04.1" ;;
+  noble) ASSET_BASE_VERSION="2026.09.110-release~202609120048~ubuntu24.04.1"; APP_VERSION="2026.12.16-release~202612160000~ubuntu24.04.1" ;;
   *) echo "Error: distribución desconocida '$DISTRO' (usa jammy o noble)"; exit 1 ;;
 esac
 
 PPA_URL="https://ppa.launchpadcontent.net/cubic-wizard/release/ubuntu/pool/main/c/cubic"
-NEW_VERSION="${ASSET_BASE_VERSION}${SUFFIX}"
+# ASSET_BASE_VERSION se usa para descargar la base del PPA; APP_VERSION es la
+# versión que llevará el paquete construido (y la que muestra la aplicación).
+NEW_VERSION="${APP_VERSION}${SUFFIX}"
 
 WORK=$(mktemp -d /tmp/cubic-clean-build.XXXXXX)
 trap 'rm -rf "$WORK"' EXIT

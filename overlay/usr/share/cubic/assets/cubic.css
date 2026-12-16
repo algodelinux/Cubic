@@ -1,0 +1,67 @@
+/* Cubic - esquema de colores personalizado (paleta inspirada en Nord) */
+
+headerbar {
+  background-color: #3b4252;
+  color: #eceff4;
+  border-color: #2e3440;
+}
+
+headerbar button {
+  background-color: #434c5e;
+  color: #eceff4;
+  border-color: #4c566a;
+}
+
+headerbar button:hover {
+  background-color: #4c566a;
+}
+
+headerbar button.suggested-action {
+  background-color: #5e81ac;
+  color: #ffffff;
+  border-color: #5e81ac;
+}
+
+headerbar button.suggested-action:hover {
+  background-color: #81a1c1;
+  border-color: #81a1c1;
+}
+
+button.suggested-action {
+  background-color: #5e81ac;
+  color: #ffffff;
+  border-color: #5e81ac;
+}
+
+button.suggested-action:hover {
+  background-color: #81a1c1;
+  border-color: #81a1c1;
+}
+
+button.destructive-action {
+  background-color: #bf616a;
+  color: #eceff4;
+  border-color: #bf616a;
+}
+
+button.destructive-action:hover {
+  background-color: #d08770;
+  border-color: #d08770;
+}
+
+stackswitcher button:checked {
+  background-color: #5e81ac;
+  color: #ffffff;
+}
+
+entry:focus {
+  border-color: #88c0d0;
+}
+
+progressbar trough {
+  background-color: #434c5e;
+}
+
+progressbar progress {
+  background-color: #88c0d0;
+}

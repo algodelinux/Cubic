@@ -48,6 +48,7 @@ import traceback
 
 gi.require_version('Gtk', '3.0')
 
+from gi.repository import Gdk
 from gi.repository import Gtk
 
 from cubic.constants import CUBIC_COPYRIGHT
@@ -147,6 +148,14 @@ try:
     mimetypes.init()
     file_path = os.path.join(model.application.directory, 'assets', 'mime.types')
     mimetypes.types_map.update(mimetypes.read_mime_types(file_path))
+
+    # Load the custom color scheme.
+    css_file_path = os.path.join(model.application.directory, 'assets', 'cubic.css')
+    if os.path.exists(css_file_path):
+        css_provider = Gtk.CssProvider()
+        css_provider.load_from_path(css_file_path)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     # ------------------------------------------------------------------
     # Create the user interface.
