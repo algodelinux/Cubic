@@ -622,8 +622,10 @@ def enter(action, old_page=None):
 
     if action == 'back':
 
-        # Attempt to enter the virtual environment.
-        console.enter_virtual_environment(update_status)
+        if is_running:
+            update_status(True)
+        else:
+            console.enter_virtual_environment(update_status)
 
         return
 
@@ -786,7 +788,7 @@ def leave(action, new_page=None):
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
         # process must be explicitly killed.
-        console.exit_virtual_environment()
+        # console.exit_virtual_environment()  # comentado: no matar venv en next
 
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
