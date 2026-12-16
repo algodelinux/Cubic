@@ -252,9 +252,6 @@ terminal.drag_dest_set(flags, targets, actions)
 
 
 def setup(action, old_page=None):
-    global is_running
-    is_running = True  # venv siempre activo en terminal_page
-    update_status(True)
     """
     Prepare this page for display. This function is executed while the
     previous page is still shown.
@@ -626,7 +623,7 @@ def enter(action, old_page=None):
     if action == 'back':
 
         # Attempt to enter the virtual environment.
-        update_status(True)  # venv siempre activo en esta página
+        console.enter_virtual_environment(update_status)  # re-entrar siempre (idempotente si ya activo)
 
         return
 
@@ -641,7 +638,7 @@ def enter(action, old_page=None):
     elif action == 'back-terminal':
 
         # Attempt to enter the virtual environment.
-        update_status(True)  # venv siempre activo en esta página
+        console.enter_virtual_environment(update_status)  # re-entrar siempre (idempotente si ya activo)
 
         return
 
@@ -652,7 +649,7 @@ def enter(action, old_page=None):
             update_release_descriptions()
 
         # Attempt to enter the virtual environment.
-        update_status(True)  # venv siempre activo en esta página
+        console.enter_virtual_environment(update_status)  # re-entrar siempre (idempotente si ya activo)
 
         return
 
@@ -663,7 +660,7 @@ def enter(action, old_page=None):
             update_release_descriptions()
 
         # Attempt to enter the virtual environment.
-        update_status(True)  # venv siempre activo en esta página
+        console.enter_virtual_environment(update_status)  # re-entrar siempre (idempotente si ya activo)
 
         return
 
