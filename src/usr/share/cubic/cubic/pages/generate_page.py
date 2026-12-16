@@ -541,8 +541,7 @@ def copy_kernel_files():
         logger.log_value('Propagate exception', exception)
         raise exception
     except Exception as exception:
-        # message = '<span foreground="red">Error. Unable to update the vmlinuz boot file.</span>'
-        message = 'Error. Unable to update the vmlinuz boot file.'
+        message = f'Error. Unable to update the vmlinuz boot file: {exception}'
         displayer.update_label('generate_page__copy_boot_files_message', message, True)
         displayer.update_status('generate_page__copy_boot_files', ERROR)
         displayer.set_visible('generate_page__copy_boot_files_progress_bar', False)
@@ -588,7 +587,7 @@ def copy_kernel_files():
         _copy_kernel_file(source_file_path, target_file_path, user, file_number=1, total_files=2)
     except InterruptException as exception:
         # displayer.update_label('generate_page__copy_boot_files_message', '<span foreground="red">Error. Unable to update the initrd boot file.</span>')
-        message = 'Error. Unable to update the initrd boot file.'
+        message = f'Error. Unable to update the initrd boot file: {exception}'
         displayer.update_label('generate_page__copy_boot_files_message', message, True)
         displayer.update_status('generate_page__copy_boot_files', ERROR)
         displayer.set_visible('generate_page__copy_boot_files_progress_bar', False)
@@ -596,7 +595,7 @@ def copy_kernel_files():
         raise exception
     except Exception as exception:
         # displayer.update_label('generate_page__copy_boot_files_message', '<span foreground="red">Error. Unable to update the initrd boot file.</span>')
-        message = 'Error. Unable to update the initrd boot file.'
+        message = f'Error. Unable to update the initrd boot file: {exception}'
         displayer.update_label('generate_page__copy_boot_files_message', message, True)
         displayer.update_status('generate_page__copy_boot_files', ERROR)
         displayer.set_visible('generate_page__copy_boot_files_progress_bar', False)
