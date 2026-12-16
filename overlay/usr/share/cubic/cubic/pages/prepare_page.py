@@ -96,6 +96,10 @@ def setup(action, old_page=None):
 
     if action == 'next':
 
+        # Ensure the layout file names are detected from custom-disk if the
+        # saved project layout does not provide them.
+        ensure_layout_detected()
+
         # --------------------------------------------------------------
         # Identify disk boot kernels.
         # --------------------------------------------------------------
@@ -168,6 +172,10 @@ def enter(action, old_page=None):
     """
 
     if action == 'next':
+
+        # Ensure the layout file names are detected from custom-disk if the
+        # saved project layout does not provide them.
+        ensure_layout_detected()
 
         # --------------------------------------------------------------
         # Identify disk boot kernels.
@@ -417,6 +425,63 @@ def add_message_to_boot_kernels_box(message):
 # ----------------------------------------------------------------------
 
 # TODO: Consider using a sorted set so the list doesn't need to be sorted later.
+
+
+def ensure_layout_detected():
+    """
+    If the saved project layout does not provide the file names used on
+    this page, detect them from the custom disk directory. This handles
+    projects created with older versions whose configuration lacks these
+    layout values.
+    """
+
+    custom_disk_directory = model.project.custom_disk_directory
+    if not custom_disk_directory or not os.path.isdir(custom_disk_directory):
+        return
+
+    # Candidate directories: the casper/squashfs directory and any
+    # top-level directory of custom-disk.
+    candidate_directories = []
+    for attribute in ('squashfs_directory', 'casper_directory'):
+        value = getattr(model.layout, attribute)
+        if value:
+            directory = os.path.join(custom_disk_directory, value)
+            if os.path.isdir(directory):
+                candidate_directories.append(directory)
+    for entry in sorted(os.listdir(custom_disk_directory)):
+        directory = os.path.join(custom_disk_directory, entry)
+        if os.path.isdir(directory) and not os.path.islink(directory):
+            candidate_directories.append(directory)
+
+    # Known file name candidates for each layout attribute.
+    candidates = {
+        'casper_directory': ['casper'],
+        'squashfs_directory': ['casper'],
+        'manifest_file_name': ['filesystem.manifest', 'squashfs.manifest'],
+        'minimal_manifest_file_name': ['minimal.manifest', 'ubuntu-server-minimal.manifest'],
+        'standard_remove_file_name': ['filesystem.manifest-remove'],
+        'minimal_remove_file_name': ['filesystem.manifest-minimal-remove'],
+        'size_file_name': ['filesystem.size'],
+        'minimal_size_file_name': ['minimal.size', 'ubuntu-server-minimal.size'],
+        'minimal_squashfs_file_name': ['minimal.squashfs', 'ubuntu-server-minimal.squashfs'],
+    }
+
+    for attribute, file_names in candidates.items():
+        if getattr(model.layout, attribute):
+            continue
+        for directory in candidate_directories:
+            if attribute in ('casper_directory', 'squashfs_directory'):
+                if os.path.basename(directory) in file_names:
+                    model.layout.set(attribute, os.path.basename(directory), True)
+                    break
+            else:
+                for file_name in file_names:
+                    if os.path.isfile(os.path.join(directory, file_name)):
+                        model.layout.set(attribute, file_name, True)
+                        break
+                else:
+                    continue
+                break
 
 
 def create_boot_kernel_details_list():
