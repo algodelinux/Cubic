@@ -100,7 +100,7 @@ GAP = '\u200A'
 ########################################################################
 
 # CUBIC_COPYRIGHT = '© 2015, 2020, 2024 PJ Singh'
-CUBIC_COPYRIGHT = '©2015-present PJ Singh. All rights reserved.'
+CUBIC_COPYRIGHT = '©2015-present PJ Singh. All rights reserved.\nFork creado por Esteban M. Navas Martín.'
 
 BLANK_VERSION_0000 = '00.00.00'  # Unknown version
 
