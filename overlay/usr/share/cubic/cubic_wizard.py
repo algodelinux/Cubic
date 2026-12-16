@@ -226,6 +226,8 @@ try:
     # Terminal page
     widget = model.builder.get_object('terminal_page__copy_header_bar_button')
     header_bar.add(widget)
+    widget = model.builder.get_object('terminal_page__copy_from_header_bar_button')
+    header_bar.add(widget)
 
     # Finish page
     widget = model.builder.get_object('finish_page__test_header_bar_button')
