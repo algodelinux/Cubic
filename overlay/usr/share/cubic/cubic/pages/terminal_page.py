@@ -310,7 +310,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         else:
@@ -325,7 +325,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -362,7 +362,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         else:
@@ -377,7 +377,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -414,7 +414,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         else:
@@ -429,7 +429,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -466,7 +466,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         else:
@@ -481,7 +481,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -518,7 +518,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         else:
@@ -533,7 +533,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -570,7 +570,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         else:
@@ -585,7 +585,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -623,7 +623,7 @@ def enter(action, old_page=None):
     if action == 'back':
 
         # Attempt to enter the virtual environment.
-        console.enter_virtual_environment(update_status)  # re-entrar siempre (idempotente si ya activo)
+        console.enter_virtual_environment(update_status)
 
         return
 
@@ -638,7 +638,7 @@ def enter(action, old_page=None):
     elif action == 'back-terminal':
 
         # Attempt to enter the virtual environment.
-        console.enter_virtual_environment(update_status)  # re-entrar siempre (idempotente si ya activo)
+        console.enter_virtual_environment(update_status)
 
         return
 
@@ -649,7 +649,7 @@ def enter(action, old_page=None):
             update_release_descriptions()
 
         # Attempt to enter the virtual environment.
-        console.enter_virtual_environment(update_status)  # re-entrar siempre (idempotente si ya activo)
+        console.enter_virtual_environment(update_status)
 
         return
 
@@ -660,7 +660,7 @@ def enter(action, old_page=None):
             update_release_descriptions()
 
         # Attempt to enter the virtual environment.
-        console.enter_virtual_environment(update_status)  # re-entrar siempre (idempotente si ya activo)
+        console.enter_virtual_environment(update_status)
 
         return
 
@@ -691,14 +691,14 @@ def leave(action, new_page=None):
 
     if action == 'back':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
         # process must be explicitly killed.
-        # console.exit_virtual_environment()
+        console.exit_virtual_environment()
 
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
@@ -724,7 +724,7 @@ def leave(action, new_page=None):
 
         # Do not show the Snaps page.
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -755,7 +755,7 @@ def leave(action, new_page=None):
 
     elif action == 'copy-terminal':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -775,7 +775,7 @@ def leave(action, new_page=None):
 
     elif action == 'next':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -786,7 +786,7 @@ def leave(action, new_page=None):
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
         # process must be explicitly killed.
-        # console.exit_virtual_environment()
+        console.exit_virtual_environment()
 
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
@@ -810,7 +810,7 @@ def leave(action, new_page=None):
 
     elif action == 'quit':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -834,7 +834,7 @@ def leave(action, new_page=None):
 
         logger.log_value('Error', f'{BOLD_RED}Unknown action for leave{NORMAL}')
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -1097,7 +1097,7 @@ def update_status(status):
     is_running = status
 
     # Reset buttons based on status.
-    displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=True)
+    displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=status)
     displayer.set_sensitive('terminal_page__copy_header_bar_button', status)
 
     # Display the status.
