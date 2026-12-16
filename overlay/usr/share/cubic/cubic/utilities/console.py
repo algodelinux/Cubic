@@ -573,20 +573,20 @@ def exited_virtual_environment(process_id, status, pseudo_terminal):
     if (first_time and attempts == MAX_ATTEMPTS) or (not first_time and attempts == 1):
         if status == 0:
             # The process exited normally.
-            GLib.idle_add(send_message_to_terminal, f'{BOLD_YELLOW}You have exited the virtual environment.{NORMAL}')
+            GLib.idle_add(send_message_to_terminal, f'{BOLD_YELLOW}(venv exited){NORMAL}')
         elif status >= 1 and status <= 255:
             # The process exited due to a signal.
             # Do not use GLib.idle_add().
-            send_message_to_terminal(f'{NEW_LINE}{BOLD_RED}You have exited the virtual environment.{NORMAL}')
+            send_message_to_terminal(f'{NEW_LINE}{BOLD_RED}(venv exited){NORMAL}')
         elif status == 256:
             # The process was terminated by machinectl terminate.
-            GLib.idle_add(send_message_to_terminal, f'{BOLD_RED}You have exited the virtual environment.{NORMAL}')
+            GLib.idle_add(send_message_to_terminal, f'{BOLD_RED}(venv exited){NORMAL}')
         elif status >= 257 and status <= 65280:
             # The process exited normally with an error code.
-            GLib.idle_add(send_message_to_terminal, f'{BOLD_YELLOW}You have exited the virtual environment.{NORMAL}')
+            GLib.idle_add(send_message_to_terminal, f'{BOLD_YELLOW}(venv exited){NORMAL}')
         else:
             # This situation will never happen.
-            GLib.idle_add(send_message_to_terminal, f'{BOLD_BLUE}You have exited the virtual environment.{NORMAL}')
+            GLib.idle_add(send_message_to_terminal, f'{BOLD_BLUE}(venv exited){NORMAL}')
         # Pause to allow GLib.idle_add() to display the message.
         time.sleep(SLEEP_0250_MS)
 
