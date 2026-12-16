@@ -668,6 +668,13 @@ def setup_custom_disk_tab():
     if tree_iter:
         tree_store.set_value(tree_iter, 0, 'custom-root')
 
+    # Expand the tree so the contents of custom-root are shown.
+    tree_view = custom_disk_tab.files_tree.tree_view
+    if tree_iter:
+        tree_path = tree_store.get_path(tree_iter)
+        tree_view.expand_row(tree_path, True)
+    tree_view.expand_all()
+
 
 ########################################################################
 # Validation Functions
