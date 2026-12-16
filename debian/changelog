@@ -1,4 +1,4 @@
-cubic (2026.12.16) noble jammy; urgency=medium
+cubic (2026.12.16) UNRELEASED; urgency=medium
 
   * Fork cubic-clean (Esteban M. Navas Martín): versión independiente sin
     overlay, árbol fuente completo en src/.
