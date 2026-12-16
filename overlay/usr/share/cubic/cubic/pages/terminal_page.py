@@ -329,7 +329,9 @@ def setup(action, old_page=None):
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', True)
         displayer.set_sensitive('terminal_page__copy_header_bar_button', False)
+        displayer.set_sensitive('terminal_page__copy_from_header_bar_button', False)
 
         return
 
@@ -381,7 +383,9 @@ def setup(action, old_page=None):
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', True)
         displayer.set_sensitive('terminal_page__copy_header_bar_button', is_running)
+        displayer.set_sensitive('terminal_page__copy_from_header_bar_button', is_running)
 
         return
 
@@ -433,7 +437,9 @@ def setup(action, old_page=None):
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', True)
         displayer.set_sensitive('terminal_page__copy_header_bar_button', is_running)
+        displayer.set_sensitive('terminal_page__copy_from_header_bar_button', is_running)
 
         return
 
@@ -485,7 +491,9 @@ def setup(action, old_page=None):
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', True)
         displayer.set_sensitive('terminal_page__copy_header_bar_button', False)
+        displayer.set_sensitive('terminal_page__copy_from_header_bar_button', False)
 
         return
 
@@ -537,7 +545,9 @@ def setup(action, old_page=None):
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', True)
         displayer.set_sensitive('terminal_page__copy_header_bar_button', False)
+        displayer.set_sensitive('terminal_page__copy_from_header_bar_button', False)
 
         return
 
@@ -589,7 +599,9 @@ def setup(action, old_page=None):
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', True)
         displayer.set_sensitive('terminal_page__copy_header_bar_button', False)
+        displayer.set_sensitive('terminal_page__copy_from_header_bar_button', False)
 
         return
 
@@ -694,6 +706,7 @@ def leave(action, new_page=None):
         displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', False)
 
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
@@ -727,6 +740,7 @@ def leave(action, new_page=None):
         displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', False)
 
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
@@ -758,6 +772,7 @@ def leave(action, new_page=None):
         displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', False)
 
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         # TODO: Remove in a future release [2026-07-25]
@@ -778,6 +793,7 @@ def leave(action, new_page=None):
         displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', False)
 
         # Update the release description.
         if model.options.update_os_release:
@@ -813,6 +829,7 @@ def leave(action, new_page=None):
         displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', False)
 
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
@@ -837,6 +854,7 @@ def leave(action, new_page=None):
         displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
+        displayer.set_visible('terminal_page__copy_from_header_bar_button', False)
 
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
@@ -900,6 +918,31 @@ def on_clicked__terminal_page__copy_header_bar_button(widget):
     logger.log_label('Clicked terminal page copy header bar button')
 
     copy_file_chooser.open(selected_uris)
+
+
+def on_clicked__terminal_page__copy_from_header_bar_button(widget):
+
+    logger.log_label('Clicked terminal page copy FROM header bar button')
+
+    # Obtener el directorio actual del entorno virtual
+    current_dir = console.get_current_directory()
+    if not current_dir:
+        logger.log_value('Error', 'Unable to determine the current directory in the virtual environment')
+        return
+
+    logger.log_value('Current directory in virtual environment', current_dir)
+    model.current_directory = current_dir
+
+    # Listar archivos en el directorio actual del entorno virtual
+    # Usamos el comando directory-usage o un ls via pkexec
+    root_dir = model.project.custom_root_directory
+    program = os.path.join(model.application.directory, 'commands', 'current-directory')
+    # En su lugar, enviamos un comando ls al terminal para listar archivos
+    # y luego usamos un diálogo para seleccionar cuáles copiar
+    console.send_command_to_terminal(f'ls -1 "{current_dir}" 2>/dev/null || echo NO_FILES')
+
+    # Navegar a la página de copia inversa
+    handle_navigation('copy-from-terminal')
 
 
 def on_key_press_event__terminal_page(widget, event):
@@ -1099,6 +1142,7 @@ def update_status(status):
     # Reset buttons based on status.
     displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=status)
     displayer.set_sensitive('terminal_page__copy_header_bar_button', status)
+    displayer.set_sensitive('terminal_page__copy_from_header_bar_button', status)
 
     # Display the status.
     if status:

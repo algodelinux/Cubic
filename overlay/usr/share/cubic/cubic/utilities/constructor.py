@@ -42,7 +42,7 @@
 
 # import apt
 import os
-import pickle
+import json
 import platform
 import re
 import time
@@ -1564,7 +1564,7 @@ def encode_object(o):
     h : str
         The hex string.
     """
-    b = pickle.dumps(o)
+    b = json.dumps(o).encode('utf-8')
     z = zlib.compress(b)
     h = z.hex().upper()
 
@@ -1586,6 +1586,6 @@ def decode_object(h):
 
     z = bytes.fromhex(h)
     b = zlib.decompress(z)
-    o = pickle.loads(b)
+    o = json.loads(b.decode('utf-8'))
 
     return o

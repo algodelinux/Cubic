@@ -1311,11 +1311,13 @@ def get_widths(details_list, default_widths):
 
 
 # For debugging only.
-def print_details_list(details_list, default_widths={}):
+def print_details_list(details_list, default_widths=None):
     """
     details_list   - a list of lists or dicts
     default_widths - dictionary of str:int
     """
+    if default_widths is None:
+        default_widths = {}
     total = len(details_list)
     widths = get_widths(details_list, default_widths)
     index_width = len(str(total))
