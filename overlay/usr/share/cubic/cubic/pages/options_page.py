@@ -655,20 +655,20 @@ def setup_custom_disk_tab():
         header_bar.add(box)
         box.set_visible(False)
 
-    # Browse the custom root directory (the customized Linux file system).
-    custom_disk_tab.BASE_DIRECTORY = model.project.custom_root_directory
+    # Browse the custom disk directory (the extracted ISO contents).
+    custom_disk_tab.BASE_DIRECTORY = model.project.custom_disk_directory
 
-    # Use the custom root directory itself as the single root of the
-    # files tree, so the user can browse the entire custom root.
+    # Use the custom disk directory itself as the single root of the
+    # files tree, so the user can browse the entire custom disk.
     custom_disk_tab.create_tree(['.'])
 
-    # Relabel the root node as "custom-root".
+    # Relabel the root node as "custom-disk".
     tree_store = custom_disk_tab.files_tree.tree_model.get_model()
     tree_iter = tree_store.get_iter_first()
     if tree_iter:
-        tree_store.set_value(tree_iter, 0, 'custom-root')
+        tree_store.set_value(tree_iter, 0, 'custom-disk')
 
-    # Expand the tree so the contents of custom-root are shown.
+    # Expand the tree so the contents of custom-disk are shown.
     tree_view = custom_disk_tab.files_tree.tree_view
     if tree_iter:
         tree_path = tree_store.get_path(tree_iter)
