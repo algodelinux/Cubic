@@ -1,9 +1,7 @@
-name: Release cubic-clean .deb
+name: Release cubic-clean .deb (jammy + noble)
 
 on:
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/release.yml']
 
 permissions:
   contents: write
@@ -11,28 +9,46 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        distro: [jammy, noble]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install build dependencies
-        run: sudo apt-get install -y gettext
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev rsync curl gettext
 
-      - name: Build the .deb
-        run: bash scripts/build-deb.sh
+      - name: Build .deb for ${{ matrix.distro }}
+        run: |
+          chmod +x scripts/build-deb.sh
+          bash scripts/build-deb.sh ${{ matrix.distro }} +cubicclean30
 
-      - name: Create release and upload the .deb
+      - name: Verify package
+        run: |
+          ls -l cubic_*_all.deb
+          dpkg-deb -I cubic_*_all.deb | head -10
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cubic-deb-${{ matrix.distro }}
+          path: cubic_*_all.deb
+
+      - name: Create release and upload .deb
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="cubicclean29"
+          TAG="cubicclean30-${{ matrix.distro }}"
+          NOTES="RELEASE_NOTES.md"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "The release already exists; uploading the asset again."
+            echo "Release $TAG ya existe; actualizando asset."
             gh release upload "$TAG" cubic_*_all.deb --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" cubic_*_all.deb \
-              --title "Cubic + cubic-clean 29" \
-              --notes-file RELEASE_NOTES.md \
+              --title "Cubic + cubic-clean 30 (${{ matrix.distro }})" \
+              --notes-file "$NOTES" \
               --repo "$GITHUB_REPOSITORY"
           fi
-# v2: script en scripts/ (raíz), no en overlay/

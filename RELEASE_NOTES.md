@@ -1,10 +1,28 @@
-# Cubic + cubic-clean 29
+# Cubic + cubic-clean 30 (jammy + noble)
 
-Paquete .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, basado en la versión 2026.09.110 del PPA oficial.
+Paquetes .deb de Cubic (Custom Ubuntu ISO Creator) con la integración completa de cubic-clean, ahora disponibles para **Ubuntu 22.04 (jammy)** y **Ubuntu 24.04 (noble)**.
 
-## Novedades de cubicclean29
+## Novedades de cubicclean30
 
-- **Conversión en proyecto independiente**: el repositorio contiene ahora el árbol completo de fuentes del asistente (código, UI, comandos, políticas y traducciones), con todos los arreglos acumulados integrados. Ya no es una capa de diferencias sobre el paquete oficial: la base está anclada y el código evoluciona aquí. Los activos binarios inmutables (iconos, manual, `empty.squashfs`) se toman de la base anclada del PPA.
+- **Paquetes multi-distro**: el workflow de release genera paquetes separados para jammy y noble (cubicclean30-jammy, cubicclean30-noble).
+- **Build parametrizado**: scripts/build-deb.sh [jammy|noble] [sufijo].
+- **Tests en CI**: job test con 28 tests unitarios + reporte de coverage.
+- **5 bugs corregidos**: == None → is None, mutable default arguments, time.sleep bloqueante en UI.
+- **Seguridad**: os.system() → subprocess.Popen(), pickle → json.
+- **Nuevo botón** "Copy files from the current directory" en la página Terminal.
+- **Créditos actualizados**: algodelinux (mantenedor) + PJ Singh (Cubic original).
+
+## Instalación
+
+### Ubuntu 24.04 (noble)
+```bash
+sudo apt install ./cubic_*_ubuntu24.04.1+cubicclean30_all.deb
+```
+
+### Ubuntu 22.04 (jammy)
+```bash
+sudo apt install ./cubic_*_ubuntu22.04.1+cubicclean30_all.deb
+```
 
 ## Novedades de cubicclean28
 
