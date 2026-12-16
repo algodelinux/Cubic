@@ -1,0 +1,25 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	cp -a src/usr debian/cubic/
+	dh_auto_install
+
+override_dh_auto_build:
+	for po_file in po/*.po; do \
+		[ -e "$$po_file" ] || continue; \
+		lang=$$(basename "$$po_file" .po); \
+		mkdir -p debian/cubic/usr/share/locale/$$lang/LC_MESSAGES; \
+		msgfmt --check -o debian/cubic/usr/share/locale/$$lang/LC_MESSAGES/cubic-clean.mo "$$po_file"; \
+		mkdir -p debian/cubic/usr/share/cubic/commands/locale/$$lang/LC_MESSAGES; \
+		msgfmt --check -o debian/cubic/usr/share/cubic/commands/locale/$$lang/LC_MESSAGES/cubic-clean.mo "$$po_file"; \
+	done
+
+override_dh_fixperms:
+	dh_fixperms
+	chmod 755 debian/cubic/usr/share/cubic/commands/cubic-clean \
+		debian/cubic/usr/share/cubic/commands/clean-root \
+		debian/cubic/usr/share/cubic/commands/start-console \
+		debian/cubic/usr/share/cubic/cubic_wizard.py
