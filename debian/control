@@ -1,7 +1,7 @@
 Source: cubic
 Section: admin
 Priority: optional
-Maintainer: Esteban M. Navas Martín <enam0000@localhost>
+Maintainer: Esteban M. Navas Martín <algodelinux@gmail.com>
 Build-Depends: debhelper-compat (= 13), gettext
 Standards-Version: 4.7.2
 Homepage: https://github.com/algodelinux/Cubic
