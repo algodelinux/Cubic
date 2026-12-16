@@ -265,6 +265,9 @@ class FilesTree:
         # Show all files if there are no required file paths.
         self.is_show_all_files = not bool(required_file_paths)
 
+        # Whether to hide hidden files (dotfiles). Set by the files tab.
+        self.hide_hidden_files = False
+
         # Set the visibility function on the Gtk.TreeModelFilter.
         self.tree_model.set_visible_func(self.tree_iter_visible, None)
 
@@ -917,6 +920,11 @@ class FilesTree:
         """
 
         if self.is_show_all_files:
+            if self.hide_hidden_files:
+                file_path = tree_store.get_value(tree_iter, FILE_PATH)
+                # Do not hide the root node (file path ".").
+                if file_path and file_path != '.' and os.path.basename(file_path).startswith('.'):
+                    return False
             return True
         else:
             file_path = tree_store.get_value(tree_iter, FILE_PATH)

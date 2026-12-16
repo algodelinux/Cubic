@@ -66,6 +66,9 @@ class CustomDiskTab(FilesTab):
 
         self.COPY_ACTION = 'copy-custom-disk'
 
+        # Do not show hidden files (dotfiles) in this tab.
+        self.HIDE_HIDDEN_FILES = True
+
         # Widget names.
 
         self.COPY_FILES_HEADER_BAR_BUTTON = 'custom_disk_tab__copy_files_header_bar_button'

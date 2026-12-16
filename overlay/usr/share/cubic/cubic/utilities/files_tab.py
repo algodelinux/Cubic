@@ -143,6 +143,7 @@ class FilesTab:
         button.set_active(not bool(required_file_paths))
 
         self.files_tree = FilesTree(root_file_paths=root_file_paths, selection_changed=self.show_pane_for_file, required_file_paths=required_file_paths)
+        self.files_tree.hide_hidden_files = getattr(self, 'HIDE_HIDDEN_FILES', False)
 
         # TODO: Should we save this? Could be used in FilesTab.show_pane_for_file()
         # Save the root_file paths.
