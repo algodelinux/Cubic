@@ -698,7 +698,7 @@ def leave(action, new_page=None):
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
         # process must be explicitly killed.
-        console.exit_virtual_environment()
+        # console.exit_virtual_environment()  # no matar venv en back/next
 
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
@@ -786,7 +786,7 @@ def leave(action, new_page=None):
         # The terminal continues running whenever the application
         # navigates away from the Terminal page, so the pseudo terminal
         # process must be explicitly killed.
-        console.exit_virtual_environment()
+        # console.exit_virtual_environment()  # no matar venv en back/next
 
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
