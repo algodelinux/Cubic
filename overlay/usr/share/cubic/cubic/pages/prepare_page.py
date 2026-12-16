@@ -602,6 +602,7 @@ def _create_kernel_details_list(kernel_details_list, vmlinuz_details_list, initr
                     if vmlinuz_version_integers == initrd_version_integers:
                         logger.log_value('Directory', vmlinuz_directory)
                         logger.log_value('Matching vmlinuz and initrd versions', vmlinuz_version_name)
+                        add_message_to_boot_kernels_box(f'Matched kernel version {vmlinuz_version_name} in {os.path.basename(vmlinuz_directory)}')
                         kernel_details = {
                             'version_integers': vmlinuz_version_integers,
                             'version_name': vmlinuz_version_name,
@@ -618,6 +619,7 @@ def _create_kernel_details_list(kernel_details_list, vmlinuz_details_list, initr
                     if vmlinuz_version_name and not initrd_version_name:
                         logger.log_value('Directory', vmlinuz_directory)
                         logger.log_value('The vmlinuz version is', vmlinuz_version_name)
+                        add_message_to_boot_kernels_box(f'Assuming initrd version {vmlinuz_version_name} in {os.path.basename(vmlinuz_directory)}')
                         logger.log_value(
                             'The initrd version is',
                             f'{initrd_version_name}; assume the version is {vmlinuz_version_name} because this directory has one set of kernel files')
@@ -675,6 +677,7 @@ def _create_kernel_details_list(kernel_details_list, vmlinuz_details_list, initr
                     logger.log_value('The vmlinuz version is', vmlinuz_version_name)
                     logger.log_value('The initrd version is', initrd_version_name)
                     logger.log_value('Warning', 'The versions do not match. Skipping')
+                    add_message_to_boot_kernels_box(f'Warning: versions do not match in {os.path.basename(vmlinuz_directory)} ({vmlinuz_version_name} vs {initrd_version_name}); skipping')
 
 
 def _update_kernel_details_list(kernel_details_list):
@@ -927,7 +930,7 @@ def get_vmlinuz_version_name(file_path):
     version_name = (
         _get_vmlinuz_version_name_from_file_name(file_path) or _get_vmlinuz_version_name_from_file_type(file_path))
 
-    # add_message_to_boot_kernels_box(f'The version is {version_name}')
+    add_message_to_boot_kernels_box(f'{file_name}: version {version_name if version_name else "unknown"}')
     return version_name
 
 
@@ -1268,7 +1271,7 @@ def get_initrd_version_name(file_path):
     version_name = (
         _get_initrd_version_name_from_file_name(file_path) or _get_initrd_version_name_from_file_type(file_path))
 
-    # add_message_to_boot_kernels_box(f'The version is {version_name}')
+    add_message_to_boot_kernels_box(f'{file_name}: version {version_name if version_name else "unknown"}')
     return version_name
 
 
