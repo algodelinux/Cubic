@@ -6,12 +6,11 @@ de PJ Singh. Cubic es software libre (GPLv3); este proyecto mantiene y evolucion
 su propio árbol de fuentes.
 
 > **Modelo del repositorio**: contiene el árbol **completo de fuentes**
-> (código Python, UI, comandos, políticas, traducciones) en `overlay/`, listo
-> para construir el `.deb` con `scripts/build-deb.sh` (lo hace el CI de GitHub
-> en cada release). Solo los activos binarios inmutables (iconos PNG, manual
-> comprimido, `empty.squashfs`) se toman de una base anclada del PPA oficial:
-> **no se sigue a upstream**, la base está clavada en `2026.09.110` y el
-> código evoluciona aquí.
+> (código Python, UI, comandos, políticas, binarios inmutables como iconos
+> PNG, manual comprimido y `empty.squashfs`) en `src/`, listo para construir
+> el `.deb` con `scripts/build-deb.sh` (lo hace el CI de GitHub en cada
+> release). Es una versión **independiente, sin overlay**: no se descarga
+> nada del PPA en tiempo de build ni se sigue a upstream.
 
 ## Novedades respecto al Cubic original
 
@@ -52,7 +51,7 @@ sudo apt install ./cubic_*_all.deb
 
 ## Desarrollo y releases
 
-- `overlay/`: árbol completo de fuentes que se empaqueta.
+- `src/`: árbol completo de fuentes que se empaqueta (versión independiente, sin overlay).
 - `po/`: traducciones de cubic-clean (se compilan al construir).
 - `scripts/build-deb.sh`: construcción del paquete.
 - Para publicar una versión: actualizar el sufijo en `scripts/build-deb.sh`,
