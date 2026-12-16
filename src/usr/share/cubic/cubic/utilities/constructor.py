@@ -870,30 +870,6 @@ def get_installed_packages_list(root_directory=os.path.sep):
 '''
 
 
-def construct_sequential_iso_version_number(existing_file_name):
-    """
-    Construct the next sequential custom ISO version number from an
-    existing custom ISO file name: if the name has no trailing number,
-    return '1'; if it has one, increment it.
-
-    Arguments:
-    existing_file_name : str
-        The existing custom ISO file name (may be None).
-
-    Returns:
-    version : str
-        The next sequential version number.
-    """
-
-    if existing_file_name:
-        base = re.sub(r'\.iso$', '', existing_file_name)
-        match = re.search(r'(\d+)$', base)
-        if match:
-            return str(int(match.group(1)) + 1)
-
-    return '1'
-
-
 def construct_custom_iso_version_number():
     """
     Construct the custom ISO version number using the current date.

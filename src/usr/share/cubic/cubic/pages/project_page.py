@@ -1127,10 +1127,7 @@ def initialize_custom_from_iso():
     fields = IsoFields('custom')
 
     # Update fields.
-    # Use a sequential version number based on the existing custom ISO file
-    # name: no number -> '1', existing number -> incremented.
-    existing_custom_file_name = model.custom.iso_file_name if model.custom.iso_file_name else None
-    fields.iso_version_number.value = constructor.construct_sequential_iso_version_number(existing_custom_file_name)
+    fields.iso_version_number.value = constructor.construct_custom_iso_version_number()
     fields.iso_file_name.value = constructor.construct_custom_iso_file_name(original.iso_file_name.value, fields.iso_version_number.value)
     fields.iso_directory.value = model.project.directory
     fields.iso_volume_id.value = constructor.construct_custom_iso_volume_id(original.iso_volume_id.value, fields.iso_version_number.value)
