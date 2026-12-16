@@ -411,9 +411,25 @@ def create_boot_kernel_details_list():
     is reached.
     """
 
-    directory_1 = os.path.join(model.project.custom_root_directory, 'boot')
-    directory_2 = os.path.join(model.project.custom_disk_directory, model.layout.casper_directory)
-    kernel_details_list = create_kernel_details_list(directory_1, directory_2)
+    directories = [os.path.join(model.project.custom_root_directory, 'boot')]
+
+    # The casper directory from the saved layout (usually 'casper').
+    casper_directory = model.layout.casper_directory or 'casper'
+    directories.append(os.path.join(model.project.custom_disk_directory, casper_directory))
+
+    # Fallback: any top-level directory of custom-disk that contains kernel
+    # files, in case the saved layout does not point to the right directory.
+    custom_disk_directory = model.project.custom_disk_directory
+    if os.path.isdir(custom_disk_directory):
+        for entry in sorted(os.listdir(custom_disk_directory)):
+            directory = os.path.join(custom_disk_directory, entry)
+            if os.path.isdir(directory) and not os.path.islink(directory):
+                if glob.glob(os.path.join(directory, 'vmlinuz*')) or glob.glob(os.path.join(directory, 'initrd*')):
+                    if directory not in directories:
+                        directories.append(directory)
+
+    logger.log_value('Boot kernel search directories', directories)
+    kernel_details_list = create_kernel_details_list(*directories)
 
     return kernel_details_list
 
