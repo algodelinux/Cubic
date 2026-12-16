@@ -284,6 +284,8 @@ def setup(action, old_page=None):
     if action == 'back':
 
         # The virtual environment will be started in enter().
+        displayer.update_label('terminal_page__status_label', 'Attempting to enter the virtual environment...', False)
+        displayer.update_status_image('terminal_page__status', PROCESSING)
 
         # Determine if the Snaps page or the Project page should be
         # shown.
