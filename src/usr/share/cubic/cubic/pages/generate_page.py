@@ -457,6 +457,11 @@ def leave(action, new_page=None):
 
 
 def copy_kernel_files():
+
+    # Ensure the layout file names are detected from custom-disk if the
+    # saved project layout does not provide them.
+    from cubic.pages.prepare_page import ensure_layout_detected
+    ensure_layout_detected()
     """
     Copies vmlinuz & initrd files to the custom disk.
     """
@@ -504,6 +509,16 @@ def copy_kernel_files():
 
     source_file_name = list_store[selected_index][1]
     source_file_path = os.path.join(source_directory, source_file_name)
+    if not os.path.isfile(source_file_path):
+        # Fallback: look for the kernel file in the custom disk casper dir.
+        fallback = os.path.join(model.project.custom_disk_directory, model.layout.casper_directory or 'casper', source_file_name)
+        if os.path.isfile(fallback):
+            source_file_path = fallback
+        else:
+            import glob as _glob
+            matches = _glob.glob(os.path.join(model.project.custom_disk_directory, '*', source_file_name))
+            if matches:
+                source_file_path = matches[0]
     target_file_name = list_store[selected_index][2]
     target_file_path = os.path.join(target_directory, target_file_name)
     user = getpass.getuser()
@@ -2031,6 +2046,11 @@ def _get_xorriso_command():
 
 
 def create_links_for_attributes():
+
+    # Ensure the layout file names are detected from custom-disk if the
+    # saved project layout does not provide them.
+    from cubic.pages.prepare_page import ensure_layout_detected
+    ensure_layout_detected()
     """
     If an attribute has more than one valid value, the last file name is
     considered to be the actual file, and prior values should be links
