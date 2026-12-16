@@ -622,8 +622,11 @@ def enter(action, old_page=None):
 
     if action == 'back':
 
-        # Attempt to enter the virtual environment.
-        console.enter_virtual_environment(update_status)
+        # If the venv is already running (Next then Back), just refresh status.
+        if is_running:
+            update_status(True)
+        else:
+            console.enter_virtual_environment(update_status)
 
         return
 
