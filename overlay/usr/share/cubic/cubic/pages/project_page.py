@@ -2273,7 +2273,7 @@ def validate_original_iso_file_name(fields):
             is_valid = False
             message = 'Select a disk image.'
             status = ERROR
-        elif iso_utilities.is_mounted(model.project.iso_mount_point, original_iso_file_path):
+        elif os.path.isfile(original_iso_file_path) or iso_utilities.is_mounted(model.project.iso_mount_point, original_iso_file_path):
             # The original disk is available.
             is_valid = True
             message = None
