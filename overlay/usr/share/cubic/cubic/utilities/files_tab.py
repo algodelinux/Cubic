@@ -154,8 +154,8 @@ class FilesTab:
 
         # Add the new tree view to the scrolled window.
         scrolled_window = model.builder.get_object(self.SCROLLED_WINDOW_1)
-        # child = scrolled_window.get_child()
-        # if child: scrolled_window.remove(child)
+        child = scrolled_window.get_child()
+        if child: scrolled_window.remove(child)
         scrolled_window.add(self.files_tree.tree_view)
 
     def remove_tree(self):

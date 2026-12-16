@@ -1103,7 +1103,8 @@ class FilesTree:
             # Set the file data as None, so the file will be reloaded
             # when it is displayed.
             logger.log_value('Unload file data', file_path)
-            self.file_map[file_path][FILE_DATA] = None
+            if file_path in self.file_map:
+                self.file_map[file_path][FILE_DATA] = None
 
             # If this file is being displayed, reload it.
             selected_file_path = self.get_selected()[1]
@@ -1223,6 +1224,12 @@ class FilesTree:
         tree_selection = self.tree_view.get_selection()
 
         # Determine if the tree iter is selected.
+        if tree_iter is None:
+            # The file is not in the tree (e.g. created externally); just
+            # remove it from the file map.
+            self.file_map.pop(file_path, EMPTY_FILE_INFO)
+            self.target_file_path = None
+            return
         is_iter_valid, display_tree_iter = self.tree_model.convert_child_iter_to_iter(tree_iter)
         is_selected = tree_selection.iter_is_selected(display_tree_iter)
 

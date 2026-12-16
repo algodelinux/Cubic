@@ -291,7 +291,7 @@ def enter(action, old_page=None):
         # Determine if the Packages page should be skipped.
         # --------------------------------------------------------------
 
-        if model.layout.standard_remove_file_name:
+        if model.layout.standard_remove_file_name or model.layout.manifest_file_name:
             # Show the Packages page.
             logger.log_value('Show the Packages page?', 'Yes')
             return 'next'
@@ -1703,7 +1703,7 @@ def validate_page():
     """
 
     # Show the Packages page if the installer requires it.
-    if model.layout.standard_remove_file_name:
+    if model.layout.standard_remove_file_name or model.layout.manifest_file_name:
         # Show the Packages page.
         logger.log_value('Show the Packages page?', 'Yes')
         displayer.reset_buttons(
