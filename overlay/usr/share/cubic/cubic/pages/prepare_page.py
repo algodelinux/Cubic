@@ -404,14 +404,16 @@ def create_boot_kernel_details_list():
     """
     Get the list of linux kernels from the following directories:
       1. custom-root/boot/vmlinuz-*; initrd.img-*
-      2. source-disk/casper/vmlinuz.efi; initrd.lz
-      3. custom-disk/casper/vmlinuz; initrd.gz
+      2. custom-disk/casper/vmlinuz; initrd.gz
+
+    Note: source-disk (the original ISO mount point) is not searched
+    because the ISO is unmounted after extraction, before this page
+    is reached.
     """
 
     directory_1 = os.path.join(model.project.custom_root_directory, 'boot')
-    directory_2 = os.path.join(model.project.iso_mount_point, model.layout.casper_directory)
-    directory_3 = os.path.join(model.project.custom_disk_directory, model.layout.casper_directory)
-    kernel_details_list = create_kernel_details_list(directory_1, directory_2, directory_3)
+    directory_2 = os.path.join(model.project.custom_disk_directory, model.layout.casper_directory)
+    kernel_details_list = create_kernel_details_list(directory_1, directory_2)
 
     return kernel_details_list
 
