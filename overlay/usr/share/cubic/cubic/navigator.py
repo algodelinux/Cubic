@@ -965,6 +965,9 @@ def get_new_page(action, page):
         elif action == 'copy-boot':
             new_page_name = 'boot_copy_page'
             effect = SLIDE_NONE
+        elif action == 'copy-custom-disk':
+            new_page_name = 'custom_disk_copy_page'
+            effect = SLIDE_NONE
         elif action == 'next':
             new_page_name = 'compression_page'
             effect = SLIDE_LEFT
@@ -998,6 +1001,22 @@ def get_new_page(action, page):
             new_page_name = 'boot_copy_page'
             effect = SLIDE_NONE
         elif action == 'copy-boot':
+            new_page_name = 'options_page'
+            effect = SLIDE_NONE
+        elif action == 'quit':
+            new_page_name = None
+            effect = SLIDE_NONE
+        else:
+            raise InvalidActionException(action, page)
+
+    elif page_name == 'custom_disk_copy_page':
+        if action == 'cancel':
+            new_page_name = 'options_page'
+            effect = SLIDE_NONE
+        elif action == 'error':
+            new_page_name = 'custom_disk_copy_page'
+            effect = SLIDE_NONE
+        elif action == 'copy-custom-disk':
             new_page_name = 'options_page'
             effect = SLIDE_NONE
         elif action == 'quit':

@@ -170,6 +170,43 @@ The &lt;tt&gt;vmlinuz&lt;/tt&gt; and &lt;tt&gt;initrd&lt;/tt&gt; file names have
             <property name="position">2</property>
           </packing>
         </child>
+        <child>
+          <!-- n-columns=1 n-rows=1 -->
+          <object class="GtkGrid" id="options_page__custom_disk_tab__grid">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="hexpand">True</property>
+            <property name="vexpand">True</property>
+            <property name="orientation">vertical</property>
+            <signal name="map" handler="on_map__options_page__custom_disk_tab" swapped="no"/>
+            <signal name="unmap" handler="on_unmap__options_page__custom_disk_tab" swapped="no"/>
+            <child>
+              <object class="GtkLabel" id="options_page__custom_disk_tab__instructions_label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="margin-left">24</property>
+                <property name="margin-right">24</property>
+                <property name="margin-bottom">6</property>
+                <property name="hexpand">True</property>
+                <property name="label" translatable="yes">Browse the files and folders of the customized disk (custom-disk).
+Create folders and copy files into the customized disk.</property>
+                <property name="use-markup">True</property>
+                <property name="wrap">True</property>
+                <property name="max-width-chars">0</property>
+                <property name="xalign">0</property>
+              </object>
+              <packing>
+                <property name="left-attach">0</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="name">page3</property>
+            <property name="title" translatable="yes">Custom disk</property>
+            <property name="position">3</property>
+          </packing>
+        </child>
       </object>
       <packing>
         <property name="left-attach">0</property>

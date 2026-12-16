@@ -52,6 +52,7 @@ from gi.repository import GLib
 
 from cubic.constants import BOLD_RED, NORMAL
 from cubic.pages.boot_tab import BootTab
+from cubic.pages.custom_disk_tab import CustomDiskTab
 from cubic.pages.kernel_tab import KernelTab
 from cubic.pages.preseed_tab import PreseedTab
 from cubic.utilities import displayer
@@ -70,6 +71,7 @@ name = 'options_page'
 kernel_tab = None
 preseed_tab = None
 boot_tab = None
+custom_disk_tab = None
 
 ########################################################################
 # Navigation Functions
@@ -130,6 +132,15 @@ def setup(action, old_page=None):
 
         return
 
+    if action == 'copy-custom-disk':
+
+        validate_page()
+
+        displayer.set_visible('title_label', False)
+        displayer.set_visible('options_page__stack_switcher', True)
+
+        return
+
     elif action == 'next':
 
         # Setup the Kernel tab.
@@ -140,6 +151,9 @@ def setup(action, old_page=None):
 
         # Setup the Boot tab.
         GLib.idle_add(setup_boot_tab)
+
+        # Setup the Custom disk tab.
+        GLib.idle_add(setup_custom_disk_tab)
 
         validate_page()
 
@@ -158,6 +172,9 @@ def setup(action, old_page=None):
 
         # Setup the Boot tab.
         GLib.idle_add(setup_boot_tab)
+
+        # Setup the Custom disk tab.
+        GLib.idle_add(setup_custom_disk_tab)
 
         validate_page()
 
@@ -209,6 +226,10 @@ def enter(action, old_page=None):
 
         return
 
+    elif action == 'copy-custom-disk':
+
+        return
+
     elif action == 'next':
 
         return
@@ -254,6 +275,7 @@ def leave(action, new_page=None):
         # displayer.set_visible('kernel_tab__header_bar_box', False)
         displayer.set_visible('preseed_tab__header_bar_box', False)
         displayer.set_visible('boot_tab__header_bar_box', False)
+        displayer.set_visible('custom_disk_tab__header_bar_box', False)
 
         # Update the model to acknowledge changes.
         model.options.boot_configurations = boot_tab.get_required_file_paths()
@@ -290,6 +312,17 @@ def leave(action, new_page=None):
 
         return
 
+    elif action == 'copy-custom-disk':
+
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
+
+        displayer.set_visible('title_label', True)
+        displayer.set_visible('options_page__stack_switcher', False)
+
+        displayer.set_visible('custom_disk_tab__header_bar_box', False)
+
+        return
+
     elif action == 'back-terminal':
 
         # Do not show the Packages page.
@@ -302,6 +335,7 @@ def leave(action, new_page=None):
         # displayer.set_visible('kernel_tab__header_bar_box', False)
         displayer.set_visible('preseed_tab__header_bar_box', False)
         displayer.set_visible('boot_tab__header_bar_box', False)
+        displayer.set_visible('custom_disk_tab__header_bar_box', False)
 
         # Update the model to acknowledge changes.
         model.options.boot_configurations = boot_tab.get_required_file_paths()
@@ -324,6 +358,7 @@ def leave(action, new_page=None):
         # displayer.set_visible('kernel_tab__header_bar_box', False)
         displayer.set_visible('preseed_tab__header_bar_box', False)
         displayer.set_visible('boot_tab__header_bar_box', False)
+        displayer.set_visible('custom_disk_tab__header_bar_box', False)
 
         # Update the model to acknowledge changes.
         model.options.boot_configurations = boot_tab.get_required_file_paths()
@@ -374,6 +409,7 @@ def on_map__options_page__kernel_tab(*args):
     # displayer.set_visible('kernel_tab__header_bar_box', False)
     displayer.set_visible('preseed_tab__header_bar_box', False)
     displayer.set_visible('boot_tab__header_bar_box', False)
+    displayer.set_visible('custom_disk_tab__header_bar_box', False)
 
 
 def on_unmap__options_page__kernel_tab(*args):
@@ -398,6 +434,7 @@ def on_map__options_page__preseed_tab(*args):
     # displayer.set_visible('kernel_tab__header_bar_box', False)
     displayer.set_visible('preseed_tab__header_bar_box', True)
     displayer.set_visible('boot_tab__header_bar_box', False)
+    displayer.set_visible('custom_disk_tab__header_bar_box', False)
 
 
 def on_unmap__options_page__preseed_tab(*args):
@@ -414,6 +451,7 @@ def on_map__options_page__boot_tab(*args):
     # displayer.set_visible('kernel_tab__header_bar_box', False)
     displayer.set_visible('preseed_tab__header_bar_box', False)
     displayer.set_visible('boot_tab__header_bar_box', True)
+    displayer.set_visible('custom_disk_tab__header_bar_box', False)
 
 
 def on_unmap__options_page__boot_tab(*args):
@@ -421,6 +459,23 @@ def on_unmap__options_page__boot_tab(*args):
     logger.log_value('Leave', 'Options page Boot tab')
 
     displayer.set_visible('boot_tab__header_bar_box', False)
+
+
+def on_map__options_page__custom_disk_tab(*args):
+
+    logger.log_label('Show Options page, Custom disk tab')
+
+    # displayer.set_visible('kernel_tab__header_bar_box', False)
+    displayer.set_visible('preseed_tab__header_bar_box', False)
+    displayer.set_visible('boot_tab__header_bar_box', False)
+    displayer.set_visible('custom_disk_tab__header_bar_box', True)
+
+
+def on_unmap__options_page__custom_disk_tab(*args):
+
+    logger.log_value('Leave', 'Options page Custom disk tab')
+
+    displayer.set_visible('custom_disk_tab__header_bar_box', False)
 
 
 ########################################################################
@@ -577,9 +632,44 @@ def setup_boot_tab():
     boot_tab.update_boot_configurations(model.options.boot_configurations)
 
 
+def setup_custom_disk_tab():
+    """
+    Setup the Custom disk tab.
+    This function must be invoked using GLib.idle_add().
+    """
+
+    global custom_disk_tab
+    if not custom_disk_tab:
+
+        # Load the user interface and connect the signals to handlers in
+        # the associated module.
+        custom_disk_tab = CustomDiskTab()
+
+        grid = model.builder.get_object('options_page__custom_disk_tab__grid')
+        panes = model.builder.get_object('custom_disk_tab__panes')
+        grid.attach(panes, 0, 1, 1, 1)
+
+        # Add previously loaded widgets to the header bar.
+        header_bar = model.builder.get_object('header_bar')
+        box = model.builder.get_object('custom_disk_tab__header_bar_box')
+        header_bar.add(box)
+        box.set_visible(False)
+
+    # Use the top-level entries of the custom disk directory as the roots
+    # of the files tree, so the user can browse the entire custom disk.
+    root_file_paths = []
+    if os.path.isdir(model.project.custom_disk_directory):
+        for entry in sorted(os.listdir(model.project.custom_disk_directory)):
+            if os.path.exists(os.path.join(model.project.custom_disk_directory, entry)):
+                root_file_paths.append(entry)
+
+    custom_disk_tab.create_tree(root_file_paths)
+
+
 ########################################################################
 # Validation Functions
 ########################################################################
+
 
 
 def validate_page():
