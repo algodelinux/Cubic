@@ -570,7 +570,7 @@ def exited_virtual_environment(process_id, status, pseudo_terminal):
     # ---------  ------  ---------  --------------------------------
 
     # Display message in the terminal.
-    if (first_time and attempts == MAX_ATTEMPTS) or (not first_time and attempts == 1):
+    if False:  # mensajes de salida deshabilitados
         if status == 0:
             # The process exited normally.
             GLib.idle_add(send_message_to_terminal, f'{BOLD_YELLOW}(venv exited){NORMAL}')
