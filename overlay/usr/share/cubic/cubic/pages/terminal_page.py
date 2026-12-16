@@ -310,7 +310,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=False,
+                is_next_sensitive=True,
                 is_next_visible=True)
 
         else:
@@ -325,7 +325,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=False,
+                is_next_sensitive=True,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
