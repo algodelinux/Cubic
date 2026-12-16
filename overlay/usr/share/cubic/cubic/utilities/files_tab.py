@@ -188,6 +188,9 @@ class FilesTab:
 
         # Before filtering the tree, save the file, marking it as
         # required, in order to include it in the filtered list.
+        if self.files_tree is None:
+            return
+
         scrolled_window = model.builder.get_object(self.SCROLLED_WINDOW_2)
         child = scrolled_window.get_child()
         if type(child) is GtkSource.View:

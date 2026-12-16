@@ -859,7 +859,10 @@ class FilesTree:
 
         # Continue building the tree store.
 
-        if os.path.isdir(full_file_path):
+        # Do not recurse into directories that are symbolic links; a
+        # symlink loop (e.g. usr/bin/X11 -> .) would otherwise cause an
+        # OSError (too many levels of symbolic links) and an endless scan.
+        if os.path.isdir(full_file_path) and not os.path.islink(full_file_path):
 
             file_names = os.listdir(full_file_path)
 

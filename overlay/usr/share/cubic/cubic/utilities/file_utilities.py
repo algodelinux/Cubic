@@ -1602,7 +1602,11 @@ def guess_mime_type(full_file_path):
         mime_info = mimetypes.guess_type(full_file_path)[0]
         if mime_info:
             mime_type, mime_subtype = mime_info.split(os.path.sep)
-            if mime_type == 'application' and mime_subtype == 'octet-stream' and os.path.getsize(full_file_path) == 1:
+            try:
+                is_one_byte = os.path.getsize(full_file_path) == 1
+            except OSError:
+                is_one_byte = False
+            if mime_type == 'application' and mime_subtype == 'octet-stream' and is_one_byte:
                 mime_type = 'text'
         else:
             mime_type = None
@@ -1632,7 +1636,11 @@ def read_mime_type(full_file_path):
         mime_info = magic.from_file(full_file_path, True)
         if mime_info:
             mime_type, mime_subtype = mime_info.split(os.path.sep)
-            if mime_type == 'application' and mime_subtype == 'octet-stream' and os.path.getsize(full_file_path) == 1:
+            try:
+                is_one_byte = os.path.getsize(full_file_path) == 1
+            except OSError:
+                is_one_byte = False
+            if mime_type == 'application' and mime_subtype == 'octet-stream' and is_one_byte:
                 mime_type = 'text'
             elif mime_type == 'inode' and mime_subtype == 'x-empty':
                 mime_type = 'text'
