@@ -1,5 +1,48 @@
 /* Cubic - esquema de colores personalizado (paleta inspirada en Nord) */
 
+/* Botones normales: texto oscuro sobre fondo claro (alto contraste). */
+button {
+  background-color: #d8dee9;
+  color: #2e3440;
+  border-color: #b8c0cc;
+}
+
+button:hover {
+  background-color: #e5e9f0;
+  color: #2e3440;
+}
+
+button:active,
+button:checked {
+  background-color: #ccd3dd;
+  color: #2e3440;
+}
+
+button.suggested-action {
+  background-color: #5e81ac;
+  color: #ffffff;
+  border-color: #5e81ac;
+}
+
+button.suggested-action:hover {
+  background-color: #81a1c1;
+  color: #ffffff;
+  border-color: #81a1c1;
+}
+
+button.destructive-action {
+  background-color: #bf616a;
+  color: #ffffff;
+  border-color: #bf616a;
+}
+
+button.destructive-action:hover {
+  background-color: #d08770;
+  color: #ffffff;
+  border-color: #d08770;
+}
+
+/* Barra superior oscura con texto claro. */
 headerbar {
   background-color: #3b4252;
   color: #eceff4;
@@ -14,6 +57,13 @@ headerbar button {
 
 headerbar button:hover {
   background-color: #4c566a;
+  color: #eceff4;
+}
+
+headerbar button:active,
+headerbar button:checked {
+  background-color: #4c566a;
+  color: #ffffff;
 }
 
 headerbar button.suggested-action {
@@ -24,29 +74,19 @@ headerbar button.suggested-action {
 
 headerbar button.suggested-action:hover {
   background-color: #81a1c1;
-  border-color: #81a1c1;
-}
-
-button.suggested-action {
-  background-color: #5e81ac;
   color: #ffffff;
-  border-color: #5e81ac;
 }
 
-button.suggested-action:hover {
-  background-color: #81a1c1;
-  border-color: #81a1c1;
-}
-
-button.destructive-action {
+headerbar button.destructive-action {
   background-color: #bf616a;
-  color: #eceff4;
+  color: #ffffff;
   border-color: #bf616a;
 }
 
-button.destructive-action:hover {
-  background-color: #d08770;
-  border-color: #d08770;
+/* Pestañas de la página de opciones. */
+stackswitcher button {
+  background-color: #d8dee9;
+  color: #2e3440;
 }
 
 stackswitcher button:checked {
