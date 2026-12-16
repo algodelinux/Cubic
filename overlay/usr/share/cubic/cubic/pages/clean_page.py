@@ -243,6 +243,10 @@ def leave(action, new_page=None):
         displayer.set_sensitive('back_button', True)
         displayer.set_sensitive('next_button', True)
 
+        # Pause to allow the user to see the result.
+        import time
+        time.sleep(1.0)
+
         return
 
     elif action == 'quit':

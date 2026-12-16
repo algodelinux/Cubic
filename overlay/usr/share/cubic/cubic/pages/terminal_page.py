@@ -284,8 +284,6 @@ def setup(action, old_page=None):
     if action == 'back':
 
         # The virtual environment will be started in enter().
-        displayer.update_label('terminal_page__status_label', 'Attempting to enter the virtual environment...', False)
-        displayer.update_status_image('terminal_page__status', PROCESSING)
 
         # Determine if the Snaps page or the Project page should be
         # shown.
@@ -312,7 +310,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         else:
@@ -327,7 +325,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -364,7 +362,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         else:
@@ -379,7 +377,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -416,7 +414,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         else:
@@ -431,7 +429,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=is_running,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -468,7 +466,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         else:
@@ -483,7 +481,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -520,7 +518,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         else:
@@ -535,7 +533,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -572,7 +570,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         else:
@@ -587,7 +585,7 @@ def setup(action, old_page=None):
                 next_button_label='Next❭',
                 next_action='next',
                 next_button_style=None,
-                is_next_sensitive=True,
+                is_next_sensitive=False,
                 is_next_visible=True)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', True)
@@ -693,7 +691,7 @@ def leave(action, new_page=None):
 
     if action == 'back':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -702,17 +700,11 @@ def leave(action, new_page=None):
         # process must be explicitly killed.
         console.exit_virtual_environment()
 
-        # Wait for machinectl to fully stop before continuing.
-        for _w in range(8):
-            time.sleep(0.25)
-            if not console.is_virtual_environment_running():
-                break
-
         # Delete the virtual environment lock file.
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
 
-        # time.sleep(SLEEP_0250_MS)  # eliminado: ralentiza la navegación
+        time.sleep(SLEEP_0250_MS)
 
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         # TODO: Remove in a future release [2026-07-25]
@@ -732,7 +724,7 @@ def leave(action, new_page=None):
 
         # Do not show the Snaps page.
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -745,7 +737,7 @@ def leave(action, new_page=None):
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
 
-        # time.sleep(SLEEP_0250_MS)  # eliminado: ralentiza la navegación
+        time.sleep(SLEEP_0250_MS)
 
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         # TODO: Remove in a future release [2026-07-25]
@@ -763,7 +755,7 @@ def leave(action, new_page=None):
 
     elif action == 'copy-terminal':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -783,7 +775,7 @@ def leave(action, new_page=None):
 
     elif action == 'next':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -800,7 +792,7 @@ def leave(action, new_page=None):
         lock_file_path = os.path.join(model.project.directory, LOCK_FILE_NAME)
         result, exit_status, signal_status = file_utilities.delete_path_as_root(lock_file_path)
 
-        # time.sleep(SLEEP_0250_MS)  # eliminado: ralentiza la navegación
+        time.sleep(SLEEP_0250_MS)
 
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         # TODO: Remove in a future release [2026-07-25]
@@ -818,7 +810,7 @@ def leave(action, new_page=None):
 
     elif action == 'quit':
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -842,7 +834,7 @@ def leave(action, new_page=None):
 
         logger.log_value('Error', f'{BOLD_RED}Unknown action for leave{NORMAL}')
 
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=True)
+        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
         displayer.set_visible('terminal_page__copy_header_bar_button', False)
 
@@ -1105,7 +1097,7 @@ def update_status(status):
     is_running = status
 
     # Reset buttons based on status.
-    displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=True)
+    displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=status)
     displayer.set_sensitive('terminal_page__copy_header_bar_button', status)
 
     # Display the status.

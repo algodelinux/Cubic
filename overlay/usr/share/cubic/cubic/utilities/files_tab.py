@@ -755,7 +755,7 @@ class FilesTab:
             label.set_text(file_name)
             # The child is a view port.
             child = model.builder.get_object(self.FOLDER_VIEW_PORT)
-        elif file_data is None:
+        elif file_data == None:
             # File data is read by the FilesTree.change_tree_selection()
             # method. File data will be None if the file could not be
             # read.

@@ -267,7 +267,6 @@ import ctypes
 import importlib
 import os
 import re
-import subprocess
 import sys
 import threading
 # import traceback
@@ -357,7 +356,8 @@ def on_clicked_wiki_menu_button(button):
 
     logger.log_title('Clicked wiki menu button')
 
-    subprocess.Popen(['xdg-open', urls[CUBIC_WIKI]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    command = f'xdg-open "{urls[CUBIC_WIKI]}" 2> /dev/null &'
+    os.system(command)
 
     # if CUBIC_WIKI not in model.application.visited_sites:
     #     label = button.props.text
@@ -372,7 +372,8 @@ def on_clicked_page_help_menu_button(button):
 
     logger.log_title('Clicked page help menu button')
 
-    subprocess.Popen(['xdg-open', urls[model.page.name]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    command = f'xdg-open "{urls[model.page.name]}" 2> /dev/null &'
+    os.system(command)
 
     # if CUBIC_PAGE_HELP not in model.application.visited_sites:
     #     label = button.props.text
@@ -387,7 +388,8 @@ def on_clicked_website_menu_button(button):
 
     logger.log_title('Clicked website menu button')
 
-    subprocess.Popen(['xdg-open', urls[CUBIC_WEBSITE]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    command = f'xdg-open "{urls[CUBIC_WEBSITE]}" 2> /dev/null &'
+    os.system(command)
 
     # if CUBIC_WEBSITE not in model.application.visited_sites:
     #     label = button.props.text
@@ -420,7 +422,8 @@ def on_clicked_donate_menu_button(button):
 
     logger.log_title('Clicked donate menu button')
 
-    subprocess.Popen(['xdg-open', urls[CUBIC_DONATE]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    command = f'xdg-open "{urls[CUBIC_DONATE]}" 2> /dev/null &'
+    os.system(command)
 
     # if CUBIC_DONATE not in model.application.visited_sites:
     #     label = button.get_label()
@@ -739,7 +742,7 @@ def get_new_page(action, page):
     action_label = get_action_label(action)
     logger.log_value('Action', action_label)
 
-    if page_name is None:
+    if page_name == None:
         if action == 'open':
             new_page_name = 'start_page'
             effect = SLIDE_NONE
@@ -874,9 +877,6 @@ def get_new_page(action, page):
             new_page_name = 'project_page'
             effect = SLIDE_RIGHT
         elif action == 'copy-terminal':
-            new_page_name = 'terminal_copy_page'
-            effect = SLIDE_NONE
-        elif action == 'copy-from-terminal':
             new_page_name = 'terminal_copy_page'
             effect = SLIDE_NONE
         elif action == 'next':

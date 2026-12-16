@@ -165,8 +165,6 @@
     <property name="always-show-image">True</property>
     <signal name="clicked" handler="on_clicked__terminal_page__copy_header_bar_button" swapped="no"/>
   </object>
-
-
   <object class="GtkMenu" id="terminal_page__menu">
     <property name="visible">True</property>
     <property name="can-focus">False</property>
