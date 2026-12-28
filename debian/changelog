@@ -1,3 +1,9 @@
+cubic (2026.12.28) noble; urgency=medium
+
+  * Nueva release 2026.12.28 (cubicclean33).
+
+ -- Esteban M. Navas Martín <algodelinux@gmail.com>  Sun, 28 Dec 2026 12:00:00 +0100
+
 cubic (2026.12.16) noble; urgency=medium
 
   * Fork cubic-clean (Esteban M. Navas Martín): versión independiente sin
