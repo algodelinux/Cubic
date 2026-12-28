@@ -705,6 +705,7 @@ class FilesTree:
         logger.log_label('Build tree')
 
         # Get the parent tree iter.
+        file_path = os.path.normpath(file_path)
         parent_file_path = os.path.dirname(file_path)
         parent_tree_iter = self.file_map.get(parent_file_path, EMPTY_FILE_INFO)[TREE_ITER]
 
@@ -743,6 +744,10 @@ class FilesTree:
         tree_iter : Gtk.TreeIter
             The tree iter of the file path inserted into the tree.
         """
+
+        # Normalize the path so file_map keys never contain './' prefixes;
+        # inotify events produce already-normalized relative paths.
+        file_path = os.path.normpath(file_path)
 
         full_file_path = self.get_full_file_path(file_path)
         file_info = self.file_map.get(file_path)
@@ -1073,7 +1078,7 @@ class FilesTree:
             os.chmod(event.pathname, new_mode)
         '''
 
-        file_path = self.get_relative_file_path(event.pathname)
+        file_path = os.path.normpath(self.get_relative_file_path(event.pathname))
         file_info = self.file_map.get(file_path, EMPTY_FILE_INFO)
         is_edited = file_info[IS_EDITED]
 
@@ -1157,7 +1162,7 @@ class FilesTree:
         tree_store = self.tree_model.get_model()
 
         # Get the relative file path.
-        file_path = self.get_relative_file_path(event.pathname)
+        file_path = os.path.normpath(self.get_relative_file_path(event.pathname))
 
         # Add the new row.
         tree_iter = self.build_tree(file_path)
@@ -1210,7 +1215,7 @@ class FilesTree:
         tree_store = self.tree_model.get_model()
 
         # Get the relative file path.
-        file_path = self.get_relative_file_path(event.pathname)
+        file_path = os.path.normpath(self.get_relative_file_path(event.pathname))
 
         # Get the parent tree iter.
         parent_file_path = os.path.dirname(file_path)
@@ -1309,10 +1314,10 @@ class FilesTree:
         tree_store = self.tree_model.get_model()
 
         # Get the relative file path.
-        target_file_path = self.get_relative_file_path(event.pathname)
+        target_file_path = os.path.normpath(self.get_relative_file_path(event.pathname))
 
         # Remove the tree iter.
-        source_file_path = self.get_relative_file_path(event.src_pathname)
+        source_file_path = os.path.normpath(self.get_relative_file_path(event.src_pathname))
         source_tree_iter = self.file_map.get(source_file_path, EMPTY_FILE_INFO)[TREE_ITER]
 
         # Remove the row.
