@@ -4,6 +4,7 @@
 	dh $@
 
 override_dh_auto_install:
+	mkdir -p debian/cubic
 	cp -a src/usr debian/cubic/
 	dh_auto_install
 
