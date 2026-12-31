@@ -19,8 +19,8 @@ cd "$(dirname "$0")/.."
 DISTRO="${1:-noble}"
 
 case "$DISTRO" in
-  jammy) APP_VERSION="2026.12.28"; DEFAULT_SUFFIX="~jammy" ;;
-  noble) APP_VERSION="2026.12.28"; DEFAULT_SUFFIX="~noble" ;;
+  jammy) APP_VERSION="2026.12.31"; DEFAULT_SUFFIX="~jammy" ;;
+  noble) APP_VERSION="2026.12.31"; DEFAULT_SUFFIX="~noble" ;;
   *) echo "Error: distribución desconocida '$DISTRO' (usa jammy o noble)"; exit 1 ;;
 esac
 

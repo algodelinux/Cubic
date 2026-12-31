@@ -1,3 +1,10 @@
+cubic (2026.12.31) noble; urgency=medium
+
+  * Release 2026.12.31 (cubicclean34): reparación de tests, snaps_page.py
+    truncado, permisos 755 y workflow CI (build.yml) reparado.
+
+ -- Esteban M. Navas Martín <algodelinux@gmail.com>  Wed, 31 Dec 2026 12:00:00 +0100
+
 cubic (2026.12.28) noble; urgency=medium
 
   * Nueva release 2026.12.28 (cubicclean33).
