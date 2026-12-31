@@ -54,7 +54,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">1. APT cache and orphan packages (recommended)</property>
+        <property name="label" translatable="yes">APT cache and orphan packages (recommended)</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_1_check_button" swapped="no"/>
       </object>
       <packing>
@@ -67,7 +67,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">2. Old logs and temporary files (recommended)</property>
+        <property name="label" translatable="yes">Old logs and temporary files (recommended)</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_2_check_button" swapped="no"/>
       </object>
       <packing>
@@ -80,7 +80,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">3. Documentation and man pages (help is lost on the installed system)</property>
+        <property name="label" translatable="yes">Documentation and man pages (help is lost on the installed system)</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_3_check_button" swapped="no"/>
       </object>
       <packing>
@@ -93,7 +93,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">4. Unused locales (keeps Spanish and English)</property>
+        <property name="label" translatable="yes">Unused locales (keeps Spanish and English)</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_4_check_button" swapped="no"/>
       </object>
       <packing>
@@ -106,7 +106,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">5. Python caches (__pycache__, *.pyc)</property>
+        <property name="label" translatable="yes">Python caches (__pycache__, *.pyc)</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_5_check_button" swapped="no"/>
       </object>
       <packing>
@@ -119,7 +119,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">6. pip and npm caches</property>
+        <property name="label" translatable="yes">pip and npm caches</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_6_check_button" swapped="no"/>
       </object>
       <packing>
@@ -132,7 +132,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">7. Error reporting tools (apport, whoopsie)</property>
+        <property name="label" translatable="yes">Error reporting tools (apport, whoopsie)</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_7_check_button" swapped="no"/>
       </object>
       <packing>
@@ -145,7 +145,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">8. Orphaned kernels (only kernels without a boot image are purged)</property>
+        <property name="label" translatable="yes">Orphaned kernels (only kernels without a boot image are purged)</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_8_check_button" swapped="no"/>
       </object>
       <packing>
@@ -158,7 +158,7 @@
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="hexpand">True</property>
-        <property name="label" translatable="yes">9. Snap: old revisions and cache (aggressive)</property>
+        <property name="label" translatable="yes">Snap: old revisions and cache (aggressive)</property>
         <signal name="toggled" handler="on_toggled__clean_page__bloque_9_check_button" swapped="no"/>
       </object>
       <packing>

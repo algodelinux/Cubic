@@ -75,8 +75,6 @@ msgstr "Limpieza completada. Liberados aproximadamente {} MB."
 msgid "Cleanup complete."
 msgstr "Limpieza completada."
 
-msgid "Calculating checksum..."
-msgstr "Calculando suma de verificación..."
 
 # ---------------------------------------------------------------------
 # CLI cubic-clean: el idioma fuente es el español. Los msgstr quedan

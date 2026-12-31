@@ -70,8 +70,6 @@ msgstr ""
 msgid "Cleanup complete."
 msgstr ""
 
-msgid "Calculating checksum..."
-msgstr ""
 
 # ---------------------------------------------------------------------------
 # CLI cubic-clean (script de terminal). ATENCIÓN: el idioma FUENTE de estas
