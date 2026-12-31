@@ -80,14 +80,14 @@ compila **todos** los `po/*.po` automáticamente.
 ### Si cambian las cadenas del código
 
 `po/cubic-clean.pot` es la plantilla. Si añades o cambias cadenas en
-`overlay/`, regenera la plantilla y avisa en el PR para que quien tenga
+`src/`, regenera la plantilla y avisa en el PR para que quien tenga
 `po/<idioma>.po` pueda actualizarlo:
 
 ```bash
 xgettext --language=Python --keyword=_ --output=po/cubic-clean.pot \
-  overlay/usr/share/cubic/cubic/pages/clean_page.py \
-  overlay/usr/share/cubic/cubic/pages/generate_page.py \
-  overlay/usr/share/cubic/cubic/utilities/i18n.py
+  src/usr/share/cubic/cubic/pages/clean_page.py \
+  src/usr/share/cubic/cubic/pages/generate_page.py \
+  src/usr/share/cubic/cubic/utilities/i18n.py
 ```
 
 ## Traducción del CLI `cubic-clean`
@@ -109,11 +109,11 @@ CLI) automáticamente. El diseño completo está en
 ## Contribuir código
 
 1. Fork y rama con nombre descriptivo.
-2. Los cambios al paquete van en `overlay/` (es la capa que se aplica sobre
+2. Los cambios al paquete van en `src/` (el árbol fuente completo que se empaqueta; ya no hay capa overlay sobre
    el Cubic oficial); los scripts de build en `scripts/`.
 3. `bash scripts/build-deb.sh` debe terminar sin errores (requiere `curl`,
    `dpkg-deb`, `rsync` y `msgfmt`).
-4. Los archivos ejecutables de `overlay/usr/share/cubic/commands/` deben
+4. Los archivos ejecutables de `src/usr/share/cubic/commands/` deben
    conservar permisos `755`.
 5. Abre el PR describiendo qué cambia y por qué. El CI verifica la
    construcción.

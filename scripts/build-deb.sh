@@ -3,7 +3,7 @@
 # build-deb.sh
 #
 # Construye el paquete .deb de "Cubic + cubic-clean" (versión independiente,
-# sin overlay) para Ubuntu jammy o noble.
+# sin capa overlay) para Ubuntu jammy o noble.
 #
 # Uso:
 #   bash scripts/build-deb.sh [jammy|noble] [sufijo-versión]

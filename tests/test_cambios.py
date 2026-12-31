@@ -22,8 +22,8 @@ sys.modules['gi'] = gi_mock
 sys.modules['gi.repository'] = MagicMock()
 
 REPO_ROOT = os.environ.get('CUBIC_REPO', '/workspace/github__algodelinux__Cubic')
-OVERLAY = os.path.join(os.environ.get('CUBIC_REPO', REPO_ROOT), 'src', 'usr', 'share', 'cubic')
-sys.path.insert(0, OVERLAY)
+SRC = os.path.join(os.environ.get('CUBIC_REPO', REPO_ROOT), 'src', 'usr', 'share', 'cubic')
+sys.path.insert(0, SRC)
 
 
 class TestEncodeDecodeObject(unittest.TestCase):
@@ -60,7 +60,7 @@ class TestEncodeDecodeObject(unittest.TestCase):
         self.assertEqual(self._decode(self._encode(obj)), obj)
 
     def test_constructor_usa_json_no_pickle(self):
-        path = os.path.join(OVERLAY, 'cubic', 'utilities', 'constructor.py')
+        path = os.path.join(SRC, 'cubic', 'utilities', 'constructor.py')
         with open(path, encoding='utf-8') as f:
             contenido = f.read()
         self.assertIn('import json', contenido)
@@ -112,7 +112,7 @@ class TestPatronesCorregidos(unittest.TestCase):
     """Verifica que los patrones corregidos estan aplicados."""
 
     def _leer(self, *parts):
-        with open(os.path.join(OVERLAY, *parts), encoding='utf-8') as f:
+        with open(os.path.join(SRC, *parts), encoding='utf-8') as f:
             return f.read()
 
     def test_navigator_is_none(self):
@@ -139,7 +139,7 @@ class TestPatronesCorregidos(unittest.TestCase):
         self.assertNotIn('time.sleep(1.0)', c)
 
     def test_no_pickle_en_proyecto(self):
-        for root, dirs, files in os.walk(OVERLAY):
+        for root, dirs, files in os.walk(SRC):
             for fn in files:
                 if fn.endswith('.py'):
                     with open(os.path.join(root, fn), encoding='utf-8') as f:
@@ -147,7 +147,7 @@ class TestPatronesCorregidos(unittest.TestCase):
                                          f'pickle en {fn}')
 
     def test_no_os_system_en_proyecto(self):
-        for root, dirs, files in os.walk(OVERLAY):
+        for root, dirs, files in os.walk(SRC):
             for fn in files:
                 if fn.endswith('.py'):
                     with open(os.path.join(root, fn), encoding='utf-8') as f:
@@ -170,7 +170,7 @@ class TestSintaxis(unittest.TestCase):
 
     def test_sintaxis(self):
         for parts in self.ARCHIVOS:
-            path = os.path.join(OVERLAY, *parts)
+            path = os.path.join(SRC, *parts)
             with open(path, encoding='utf-8') as f:
                 try:
                     ast.parse(f.read())

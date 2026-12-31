@@ -4,7 +4,7 @@ Historial de versiones del paquete modificado `cubic+cubicclean<N>`.
 
 ## cubicclean29
 - Conversión del repositorio en proyecto independiente: se vendoriza el
-  árbol COMPLETO de fuentes (texto) del asistente en `overlay/` (~100
+  árbol COMPLETO de fuentes (texto) del asistente en `src/` (~100
   archivos: Python, UI, comandos, policy, docs), con los parches 22-28 ya
   integrados. Los binarios inmutables (PNG, changelog.gz, empty.squashfs)
   se excluyen y siguen viniendo de la base anclada del PPA

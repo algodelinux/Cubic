@@ -68,7 +68,7 @@ Diseño propuesto:
 - Al inicio del script: exportar `TEXTDOMAIN=cubic-clean` y
   `TEXTDOMAINDIR` con detección: `/usr/local/share/cubic-commands/locale`
   (contexto A) o `/usr/share/cubic/commands/locale` (host).
-- Compilar `po/*.po` también a `overlay/usr/share/cubic/commands/locale/`
+- Compilar `po/*.po` también a `src/usr/share/cubic/commands/locale/`
   durante `build-deb.sh` (además de `/usr/share/locale` para la GUI).
 - Detalle importante: bash lee el catálogo **al arrancar**, con el locale del
   entorno. En el entorno virtual de Cubic, el locale procede del rootfs;
@@ -122,7 +122,7 @@ Se construyó un `.mo` de prueba y se intentó validar `$"..."` con
 2. Añadir al inicio del script la detección de `TEXTDOMAINDIR` (contexto A
    vs host).
 3. `build-deb.sh`: compilar también a
-   `overlay/usr/share/cubic/commands/locale/<lang>/LC_MESSAGES/cubic-clean.mo`.
+   `src/usr/share/cubic/commands/locale/<lang>/LC_MESSAGES/cubic-clean.mo`.
 4. Actualizar `po/cubic-clean.pot` con los msgid nuevos del CLI (los msgid
    serían españoles; documentarlo en `CONTRIBUTING.md`).
 5. Documentar en `README.md` que el CLI se traduce solo en el contexto

@@ -13,8 +13,8 @@ sys.modules["gi"] = gi_mock
 sys.modules["gi.repository"] = MagicMock()
 
 REPO_ROOT = os.environ.get("CUBIC_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OVERLAY = os.path.join(REPO_ROOT, "src", "usr", "share", "cubic")
-sys.path.insert(0, OVERLAY)
+SRC = os.path.join(REPO_ROOT, "src", "usr", "share", "cubic")
+sys.path.insert(0, SRC)
 
 def leer(path):
     with open(path, encoding="utf-8") as f:
@@ -44,25 +44,25 @@ class TestEstructuraProyecto(unittest.TestCase):
             "cubic/utilities/iso_utilities.py",
         ]
         for rel in archivos:
-            path = os.path.join(OVERLAY, rel)
+            path = os.path.join(SRC, rel)
             self.assertTrue(os.path.isfile(path), f"Falta {rel}")
 
     def test_paginas_existen(self):
-        paginas = [f for f in os.listdir(os.path.join(OVERLAY, "cubic", "pages")) if f.endswith(".py")]
+        paginas = [f for f in os.listdir(os.path.join(SRC, "cubic", "pages")) if f.endswith(".py")]
         self.assertGreater(len(paginas), 15, f"Se esperaban >15 páginas, hay {len(paginas)}")
 
     def test_comandos_bash_existen(self):
-        comandos_dir = os.path.join(OVERLAY, "commands")
+        comandos_dir = os.path.join(SRC, "commands")
         comandos = os.listdir(comandos_dir)
         self.assertGreater(len(comandos), 15)
 
     def test_archivos_ui_validos(self):
         import xml.etree.ElementTree as ET
-        pages_dir = os.path.join(OVERLAY, "cubic", "pages")
+        pages_dir = os.path.join(SRC, "cubic", "pages")
         for f in os.listdir(pages_dir):
             if f.endswith(".ui"):
                 ET.parse(os.path.join(pages_dir, f))
-        ET.parse(os.path.join(OVERLAY, "cubic_wizard.ui"))
+        ET.parse(os.path.join(SRC, "cubic_wizard.ui"))
 
 
 class TestCalculosUtilidades(unittest.TestCase):
@@ -74,7 +74,7 @@ class TestCalculosUtilidades(unittest.TestCase):
 
     def test_no_hay_errores_sintaxis_global(self):
         errores = []
-        for root, dirs, files in os.walk(OVERLAY):
+        for root, dirs, files in os.walk(SRC):
             for f in files:
                 if f.endswith(".py"):
                     path = os.path.join(root, f)
@@ -87,7 +87,7 @@ class TestCalculosUtilidades(unittest.TestCase):
 
 class TestCalidadCodigo(unittest.TestCase):
     def _walk_py(self):
-        for root, dirs, files in os.walk(OVERLAY):
+        for root, dirs, files in os.walk(SRC):
             for f in files:
                 if f.endswith(".py"):
                     yield os.path.join(root, f)
