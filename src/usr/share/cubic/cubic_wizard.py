@@ -74,7 +74,8 @@ parser = argparse.ArgumentParser(
     description='Cubic (Custom Ubuntu ISO Creator) is a GUI wizard to create a customized Live ISO image for Ubuntu and Debian based distributions.')
 parser.add_argument('directory', nargs='?', help='directory for a new or existing project')
 parser.add_argument('iso', nargs='?', help='original ISO file for a new project (ignored for existing projects)')
-parser.add_argument("-l", "--log", action="store_true", help="output a formatted log to a file in the project directory")
+parser.add_argument("-l", "--log", action="store_true", help="output a formatted log to a file (enabled by default)")
+parser.add_argument("--no-log", action="store_true", help="disable the log file")
 parser.add_argument("-v", "--verbose", action="store_true", help="output a formatted log to the console")
 parser.add_argument("-V", "--version", action="store_true", help="print version information and exit")
 
@@ -109,9 +110,24 @@ try:
     urls = constructor.decode_object(CUBIC_URLS)
     website = urls[CUBIC_WEBSITE]
 
-    # Set logger values from the command line arguments, if supplied.
+    # Set logger values from the command line arguments. Logging to a
+    # file is enabled by default so that failures can be diagnosed after
+    # the fact; use --no-log to disable it. Each run replaces the log
+    # from the previous run.
     logger.verbose = arguments.verbose
-    logger.log = arguments.log
+    logger.log = not arguments.no_log
+    if logger.log:
+        try:
+            log_directory = os.path.join(os.path.expanduser('~'), '.local', 'state', 'cubic')
+            os.makedirs(log_directory, exist_ok=True)
+            logger.log_file = os.path.join(log_directory, 'cubic.log')
+            if os.path.isfile(logger.log_file):
+                os.remove(logger.log_file)
+        except Exception as exception:
+            # The log directory is not writable: fall back to no logging.
+            logger.log = False
+            logger.log_file = None
+            print(f'Warning: unable to enable the log file: {exception}')
 
     logger.log_title('Cubic - Custom Ubuntu ISO Creator')
 

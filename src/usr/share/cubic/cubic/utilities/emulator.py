@@ -47,6 +47,7 @@ Use Ctrl-Alt-G to toggle mouse capture.
 import gi
 import os
 import psutil
+import tempfile
 
 gi.require_version('GLib', '2.0')
 from gi.repository import GLib
@@ -74,6 +75,16 @@ whenever the emulator starts or exits. The function must accept an int
 argument of emulator.EXITED, emulator.RUNNING, or emulator.ERROR.
 """
 status_callback = None
+"""
+The path of the temporary file in which the emulator's standard error
+stream is captured, or None if the emulator has not been started.
+"""
+stderr_file_path = None
+"""
+The emulator's standard error output from the last run, or None if the
+emulator exited successfully or has not been started.
+"""
+last_error = None
 
 ########################################################################
 # Start Emulator Functions
@@ -161,8 +172,17 @@ def _start_emulator():
             ' -device hda-duplex'
             f' -drive format=raw,media=cdrom,file="{custom_iso_file_path}"')
 
-    # Start the emulator.
-    process = execute_asynchronous(command)
+    # Capture the emulator's standard error stream in a temporary file so
+    # that the error message can be shown if QEMU fails to start.
+    global stderr_file_path
+    stderr_descriptor, stderr_file_path = tempfile.mkstemp(prefix='cubic-qemu-', suffix='.stderr')
+    os.close(stderr_descriptor)
+    logger.log_value('The emulator standard error file is', stderr_file_path)
+
+    # Start the emulator. Pexpect does not interpret shell redirections,
+    # so the command is run through the shell in order to redirect the
+    # standard error stream to the temporary file.
+    process = execute_asynchronous(['sh', '-c', f'{command} 2> "{stderr_file_path}"'])
 
     # Subscribe to emulator exited events.
     subscribe_emulator_exited(process.pid)
@@ -193,6 +213,14 @@ def exited_emulator(process_id, status):
     logger.log_value('Signal', str(signal))
     logger.log_value('Exit Code', str(exit_code))
 
+    # Capture the emulator's standard error output if QEMU failed.
+    global last_error
+    last_error = None
+    if exit_code:
+        last_error = _read_emulator_stderr()
+        if last_error:
+            logger.log_value('Emulator standard error', last_error)
+
     # Notify clients that the emulator exited.
     global status_callback
     if status_callback:
@@ -200,6 +228,35 @@ def exited_emulator(process_id, status):
             status_callback(ERROR)
         else:
             status_callback(EXITED)
+
+
+def _read_emulator_stderr():
+    """
+    Read and delete the emulator's standard error file, if it exists.
+
+    Returns:
+    stderr : str or None
+        The emulator's standard error output, or None if there is none.
+    """
+
+    global stderr_file_path
+    if not stderr_file_path:
+        return None
+
+    stderr = None
+    try:
+        with open(stderr_file_path, 'r') as file:
+            stderr = file.read().strip()
+    except Exception:
+        stderr = None
+
+    try:
+        os.remove(stderr_file_path)
+    except Exception:
+        pass
+    stderr_file_path = None
+
+    return stderr or None
 
 
 def remove_status_callback():

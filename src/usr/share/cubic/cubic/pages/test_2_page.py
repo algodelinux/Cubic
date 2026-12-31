@@ -306,6 +306,10 @@ def update_status(status):
         displayer.empty_box('test_2_page__alerts_box')
 
         message = 'Error. Unable to test the generated disk image.'
+        # Show QEMU's standard error output, if any, so that the
+        # cause of the failure is visible in the banner.
+        if emulator.last_error:
+            message = f'{message}\n{emulator.last_error}'
         displayer.update_label('test_2_page__banner_label', message, True)
         displayer.set_label_error('test_2_page__banner_label', True)
 
