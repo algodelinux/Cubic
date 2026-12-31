@@ -1547,3 +1547,212 @@ def remove_snap_seed(snap_name, snap_seed_config):
         # Only mark the configuration as modified if an entry was
         # actually removed, so an unmodified seed file is never
         # rewritten.
+        snap_seed_modified_ids.add(id(snap_seed_config))
+        snap_seed_config['snaps'] = new_snap_list
+
+
+def copy_file(source_file_path, target_file_path, user='root'):
+    """
+    Copy the source file to the target file path. If the target file
+    already exists, the source file will overwrite it without throwing
+    an exception.
+
+    Arguments:
+    source_file_path : str
+        The full path of the file to copy.
+    target_file_path : str
+        The full path to copy the file to.
+    user : str
+        The ownership of the target file. If not specified, the user
+        defaults to 'root'.
+
+    Returns:
+    is_error : bool
+        True if an error occurred or if interrupted, false otherwise.
+
+    Raises:
+    : Exception
+        The exception that occurred.
+    """
+
+    logger.log_value('Copy file from', source_file_path)
+    logger.log_value('Copy file to', target_file_path)
+    try:
+        # user='root'
+        # user=getpass.getuser()
+        program = os.path.join(model.application.directory, 'commands', 'copy-path')
+        command = ['pkexec', program, source_file_path, target_file_path, user]
+        result, exit_status, signal_status = execute_synchronous(command)
+    except InterruptException as exception:
+        if any(re.findall(r'exceeds free space|No space left|out of space', str(exception), re.IGNORECASE)):
+            # message = '<span foreground="red">Error. Not enough space on the disk.</span>'
+            message = 'Error. Not enough space on the disk.'
+        else:
+            # message = f'Error. Unable to copy {source_file_path} to {target_file_path}.'
+            message = 'Error. Unable to copy file.'
+        displayer.update_label('snaps_page__overview_message', message, True)
+        displayer.update_status('snaps_page__overview', ERROR)
+        logger.log_value('Error', f'Unable to copy {source_file_path} to {target_file_path}.')
+        logger.log_value('Propagate exception', exception)
+        raise exception
+    except Exception as exception:
+        logger.log_value('Error', f'Unable to copy {source_file_path} to {target_file_path}.')
+        if any(re.findall(r'exceeds free space|No space left|out of space', str(exception), re.IGNORECASE)):
+            # message = '<span foreground="red">Error. Not enough space on the disk.</span>'
+            message = 'Error. Not enough space on the disk.'
+        else:
+            # message = f'Error. Unable to copy {source_file_path} to {target_file_path}.'
+            message = 'Error. Unable to copy file.'
+        displayer.update_label('snaps_page__overview_message', message, True)
+        displayer.update_status('snaps_page__overview', ERROR)
+        logger.log_value('Error', f'Unable to copy {source_file_path} to {target_file_path}.')
+        logger.log_value('Do not propagate exception', exception)
+        return True  # (Error)
+
+    return False  # (No Error)
+
+
+def move_file(source_file_path, target_file_path, user=''):
+    """
+    Move the source file to the target file path. If the target file
+    already exists, the source file will overwrite it without throwing
+    an exception.
+
+    Arguments:
+    source_file_path : str
+        The full path of the file to move.
+    target_file_path : str
+        The full path to move the file to.
+    user : str
+        The ownership of the target file. If not specified, the original
+        file ownership is applied.
+
+    Returns:
+    is_error : bool
+        True if an error occurred or if interrupted, false otherwise.
+
+    Raises:
+    : Exception
+        The exception that occurred.
+    """
+
+    logger.log_value('Move file from', source_file_path)
+    logger.log_value('Move file to', target_file_path)
+
+    try:
+        # user='root'
+        # user=getpass.getuser()
+        program = os.path.join(model.application.directory, 'commands', 'move-path')
+        command = ['pkexec', program, source_file_path, target_file_path, user]
+        result, exit_status, signal_status = execute_synchronous(command)
+    except InterruptException as exception:
+        if any(re.findall(r'exceeds free space|No space left|out of space', str(exception), re.IGNORECASE)):
+            # message = '<span foreground="red">Error. Not enough space on the disk.</span>'
+            message = 'Error. Not enough space on the disk.'
+        else:
+            # message = f'Error. Unable to move {source_file_path} to {target_file_path}.'
+            message = 'Error. Unable to remove file.'
+        displayer.update_label('snaps_page__overview_message', message, True)
+        displayer.update_status('snaps_page__overview', ERROR)
+        logger.log_value('Error', f'Unable to move {source_file_path} to {target_file_path}.')
+        logger.log_value('Propagate exception', exception)
+        raise exception
+    except Exception as exception:
+        logger.log_value('Error', f'Unable to move {source_file_path} to {target_file_path}.')
+        if any(re.findall(r'exceeds free space|No space left|out of space', str(exception), re.IGNORECASE)):
+            # message = '<span foreground="red">Error. Not enough space on the disk.</span>'
+            message = 'Error. Not enough space on the disk.'
+        else:
+            # message = f'Error. Unable to move {source_file_path} to {target_file_path}.'
+            message = 'Error. Unable to remove file.'
+        displayer.update_label('snaps_page__overview_message', message, True)
+        displayer.update_status('snaps_page__overview', ERROR)
+        logger.log_value('Error', f'Unable to move {source_file_path} to {target_file_path}.')
+        logger.log_value('Do not propagate exception', exception)
+        return True  # (Error)
+
+    return False  # (No Error)
+
+
+def move_file_progress(source_file_path, target_file_path, user='root'):
+    """
+    Move the source file to the target file path. If the target file
+    already exists, the source file will overwrite it without throwing
+    an exception.
+
+    Arguments:
+    source_file_path : str
+        The full path of the file to move.
+    target_file_path : str
+        The full path to move the file to.
+    user : str
+        The ownership of the target file. If not specified, the original
+        file ownership is applied.
+
+    Returns:
+    is_error : bool
+        True if an error occurred or if interrupted, false otherwise.
+
+    Raises:
+    : Exception
+        The exception that occurred.
+    """
+
+    logger.log_value('Move file from', source_file_path)
+    logger.log_value('Move file to', target_file_path)
+
+    # user='root'
+    # user=getpass.getuser()
+    program = os.path.join(model.application.directory, 'commands', 'move-path')
+    command = ['pkexec', program, source_file_path, target_file_path, user]
+
+    # The progress callback function.
+    def progress_callback(percent):
+
+        # The following global values must be set prior to calling
+        # this function.
+
+        # The index of this snap package.
+        global snap_number
+        # The current file number to process.
+        global file_number
+        # The total number of files to process.
+        global total_files
+
+        total_percent = (FINAL_PERCENT * file_number + percent) / total_files
+        # displayer.update_progress_bar_percent('boot_copy_page__copy_files_progress_bar', total_percent)
+        displayer.update_list_store_progress_bar_percent('snaps_page__snap_details__list_store', snap_number, 1, total_percent)
+        if total_percent % 10 == 0:
+            logger.log_value('Completed', f'{total_percent:n}%')
+
+    try:
+        track_progress(command, progress_callback, quantity=total_files)
+        # Ensure progress bar displays 100%; this is necessary if the
+        # file was previously moved.
+        # displayer.update_list_store_progress_bar_percent('snaps_page__snap_details__list_store', snap_number, 1, FINAL_PERCENT)
+    except InterruptException as exception:
+        if any(re.findall(r'exceeds free space|No space left|out of space', str(exception), re.IGNORECASE)):
+            # message = '<span foreground="red">Error. Not enough space on the disk.</span>'
+            message = 'Error. Not enough space on the disk.'
+        else:
+            # message = f'Error. Unable to move {source_file_path} to {target_file_path}.'
+            message = 'Error. Unable to remove file.'
+        displayer.update_label('snaps_page__overview_message', message, True)
+        displayer.update_status('snaps_page__overview', ERROR)
+        logger.log_value('Error', f'Unable to move {source_file_path} to {target_file_path}.')
+        logger.log_value('Propagate exception', exception)
+        raise exception
+    except Exception as exception:
+        logger.log_value('Error', f'Unable to move {source_file_path} to {target_file_path}.')
+        if any(re.findall(r'exceeds free space|No space left|out of space', str(exception), re.IGNORECASE)):
+            # message = '<span foreground="red">Error. Not enough space on the disk.</span>'
+            message = 'Error. Not enough space on the disk.'
+        else:
+            # message = f'Error. Unable to move {source_file_path} to {target_file_path}.'
+            message = 'Error. Unable to remove file.'
+        displayer.update_label('snaps_page__overview_message', message, True)
+        displayer.update_status('snaps_page__overview', ERROR)
+        logger.log_value('Error', f'Unable to move {source_file_path} to {target_file_path}.')
+        logger.log_value('Do not propagate exception', exception)
+        return True  # (Error)
+
