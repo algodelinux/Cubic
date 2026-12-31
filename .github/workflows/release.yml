@@ -1,6 +1,12 @@
 name: Release cubic-clean .deb (jammy + noble)
 
+# Al publicar un tag cubiccleanNN (o ejecución manual), construye los
+# paquetes .deb para noble y jammy y crea la release de GitHub con los
+# .deb como assets.
 on:
+  push:
+    tags:
+      - 'cubicclean*'
   workflow_dispatch:
 
 permissions:
@@ -9,9 +15,6 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        distro: [jammy, noble]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,36 +22,35 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y dpkg-dev rsync curl gettext
+          sudo apt-get install -y dpkg-dev gettext
 
-      - name: Build .deb for ${{ matrix.distro }}
+      - name: Determine version
+        id: ver
         run: |
-          chmod +x scripts/build-deb.sh
-          bash scripts/build-deb.sh ${{ matrix.distro }} +cubicclean30
+          VERSION=$(grep -oP 'APP_VERSION="\K[0-9.]+' scripts/build-deb.sh | head -1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          TAG_NUM=${GITHUB_REF_NAME#cubicclean}
+          echo "tag_num=$TAG_NUM" >> "$GITHUB_OUTPUT"
 
-      - name: Verify package
-        run: |
-          ls -l cubic_*_all.deb
-          dpkg-deb -I cubic_*_all.deb | head -10
+      - name: Build .deb (noble)
+        run: bash scripts/build-deb.sh noble
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cubic-deb-${{ matrix.distro }}
-          path: cubic_*_all.deb
+      - name: Build .deb (jammy)
+        run: bash scripts/build-deb.sh jammy
 
-      - name: Create release and upload .deb
+      - name: Create GitHub release with assets
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="cubicclean30-${{ matrix.distro }}"
-          NOTES="RELEASE_NOTES.md"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "Release $TAG ya existe; actualizando asset."
-            gh release upload "$TAG" cubic_*_all.deb --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$TAG" cubic_*_all.deb \
-              --title "Cubic + cubic-clean 30 (${{ matrix.distro }})" \
-              --notes-file "$NOTES" \
-              --repo "$GITHUB_REPOSITORY"
-          fi
+          cat > /tmp/release-notes.md <<'NOTES'
+          ## Cubic + cubic-clean ${TAG_NUM} — versión ${{ steps.ver.outputs.version }}
+
+          Assets: .deb para noble y jammy.
+
+          Instalación por PPA: sudo add-apt-repository ppa:algodelinux/ppa && sudo apt update && sudo apt install cubic
+          NOTES
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "Cubic + cubic-clean ${TAG_NUM} (${{ steps.ver.outputs.version }})" \
+            --notes-file /tmp/release-notes.md \
+            cubic_*~noble_all.deb cubic_*~jammy_all.deb || \
+          gh release upload "${GITHUB_REF_NAME}" cubic_*~noble_all.deb cubic_*~jammy_all.deb
