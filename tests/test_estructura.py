@@ -13,7 +13,7 @@ sys.modules["gi"] = gi_mock
 sys.modules["gi.repository"] = MagicMock()
 
 REPO_ROOT = os.environ.get("CUBIC_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OVERLAY = os.path.join(REPO_ROOT, "overlay", "usr", "share", "cubic")
+OVERLAY = os.path.join(REPO_ROOT, "src", "usr", "share", "cubic")
 sys.path.insert(0, OVERLAY)
 
 def leer(path):
@@ -42,10 +42,10 @@ class TestEstructuraProyecto(unittest.TestCase):
             "cubic/utilities/structures.py",
             "cubic/utilities/emulator.py",
             "cubic/utilities/iso_utilities.py",
-        ]
+       ]
         for rel in archivos:
             path = os.path.join(OVERLAY, rel)
-            self.assertTrue(os.path.isfile(path), f"Falta {rel}")
+            self.assertTrue(os.path.isfile(path)), f"Falta {rel}")
 
     def test_paginas_existen(self):
         paginas = [f for f in os.listdir(os.path.join(OVERLAY, "cubic", "pages")) if f.endswith(".py")]
@@ -82,15 +82,14 @@ class TestCalculosUtilidades(unittest.TestCase):
                         ast.parse(leer(path))
                     except SyntaxError as e:
                         errores.append(f"{path}:{e.lineno}")
-        self.assertEqual(errores, [], f"Errores de sintaxis: {errores}")
-
+                self.assertEqual(errores, [], f"Errores de sintaxis: {errores}")
 
 class TestCalidadCodigo(unittest.TestCase):
     def _walk_py(self):
         for root, dirs, files in os.walk(OVERLAY):
             for f in files:
                 if f.endswith(".py"):
-                    yield os.path.join(root, f)
+                        yield os.path.join(root, f)
 
     def test_no_os_system(self):
         for path in self._walk_py():
@@ -103,7 +102,7 @@ class TestCalidadCodigo(unittest.TestCase):
     def test_no_bare_except(self):
         for path in self._walk_py():
             for i, line in enumerate(leer(path).splitlines(), 1):
-                if re.match(r"^except\s*:", line.strip()):
+                if re.match(r"^except\sr*:", line.strip()):
                     self.fail(f"Bare except en {path}:{i}")
 
     def test_no_eq_none(self):

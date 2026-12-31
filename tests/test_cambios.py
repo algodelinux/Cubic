@@ -1,30 +1,20 @@
-#!/usr/bin/env python3
-"""
-Tests unitarios para los cambios realizados en Cubic + cubic-clean.
-
-Ejecutar desde la raiz del repositorio:
-    python3 -m unittest tests.test_cambios -v
-"""
-
 import ast
 import configparser
 import json
 import os
 import sys
-import unittest
+import unitest
 import zlib
 from unittest.mock import MagicMock
 
-# Mock de gi (GTK) para importar modulos del proyecto sin display
 gi_mock = MagicMock()
 gi_mock.require_version = MagicMock()
 sys.modules['gi'] = gi_mock
 sys.modules['gi.repository'] = MagicMock()
 
-REPO_ROOT = os.environ.get('CUBIC_REPO', '/workspace/github__algodelinux__Cubic')
-OVERLAY = os.path.join(os.environ.get('CUBIC_REPO', REPO_ROOT), 'overlay', 'usr', 'share', 'cubic')
+REPO_ROOT = os.environ.get('CUBIC_REPO', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OVERLAY = os.path.join(REPO_ROOT, 'src', 'usr', 'share', 'cubic')
 sys.path.insert(0, OVERLAY)
-
 
 class TestEncodeDecodeObject(unittest.TestCase):
     """encode_object/decode_object ahora usan JSON en vez de pickle."""
@@ -82,34 +72,34 @@ class TestGetList(unittest.TestCase):
                     default = []
                 values_string = self.config_parser.get(section, key, fallback=None)
                 if not values_string or not values_string.strip():
-                    return default
+                     return default
                 values = []
                 for value in values_string.split(","):
                     value = value.strip()
                     if value and value not in values:
                         values.append(value)
                 return values
-        return FakeConfig()
+            return FakeConfig()
 
     def test_sin_mutable_default(self):
         cfg = self._make_config()
         r1 = cfg.get_list("x", "y")
         r1.append("modificado")
-        r2 = cfg.get_list("x", "y")
+        r2 = cfg.get_list("x", y")
         self.assertEqual(r2, [], f"Mutable default bug: {r2}")
 
     def test_valores(self):
         cfg = self._make_config()
         cfg.config_parser.add_section("s")
         cfg.config_parser.set("s", "k", "a, b, c")
-        self.assertEqual(cfg.get_list("s", "k"), ["a", "b", "c"])
+        self.assertEqual(cfg.get_list("s", k"), ["a", "b", "c"])
 
     def test_default_personalizado(self):
         cfg = self._make_config()
         self.assertEqual(cfg.get_list("x", "y", default=["fb"]), ["fb"])
 
 class TestPatronesCorregidos(unittest.TestCase):
-    """Verifica que los patrones corregidos estan aplicados."""
+    """Verifica que los patrones corregidos estan aplicados""""
 
     def _leer(self, *parts):
         with open(os.path.join(OVERLAY, *parts), encoding='utf-8') as f:
@@ -144,7 +134,7 @@ class TestPatronesCorregidos(unittest.TestCase):
                 if fn.endswith('.py'):
                     with open(os.path.join(root, fn), encoding='utf-8') as f:
                         self.assertNotIn('pickle.', f.read(),
-                                         f'pickle en {fn}')
+                                        f'pickle en {fn}')
 
     def test_no_os_system_en_proyecto(self):
         for root, dirs, files in os.walk(OVERLAY):
@@ -159,13 +149,13 @@ class TestSintaxis(unittest.TestCase):
     """Todos los archivos modificados tienen sintaxis valida."""
 
     ARCHIVOS = [
-        ('cubic', 'navigator.py'),
-        ('cubic', 'utilities', 'file_utilities.py'),
-        ('cubic', 'utilities', 'constructor.py'),
-        ('cubic', 'utilities', 'configuration.py'),
-        ('cubic', 'utilities', 'files_tab.py'),
-        ('cubic', 'pages', 'prepare_page.py'),
-        ('cubic', 'pages', 'clean_page.py'),
+        [('cubic', 'navigator.py'),
+        [('cubic', 'utilities', 'file_utilities.py'),
+        [('cubic', 'utilities', 'constructor.py'),
+        [('cubic', 'utilities', 'configuration.py')],
+        [('cubic', 'utilities', 'files_tab.py')],
+        [('cubic', 'pages', 'prepare_page.py')],
+        [('cubic', 'pages', 'clean_page.py')],
     ]
 
     def test_sintaxis(self):
@@ -177,7 +167,6 @@ class TestSintaxis(unittest.TestCase):
                 except SyntaxError as e:
                     self.fail(f'Sintaxis en {parts}: {e}')
 
-
 if __name__ == '__main__':
-    unittest.main()
+    unitest.main()
 

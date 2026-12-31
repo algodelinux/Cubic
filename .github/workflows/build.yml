@@ -1,8 +1,8 @@
 name: Build (CI)
 
 # Construye el paquete .deb y ejecuta los tests unitarios con coverage
-# en cada push/PR para verificar que el overlay y el código siguen
-# siendo válidos. No publica nada.
+# en cada push/PR para verificar que el código (src/) sigue siendo
+# válido. No publica nada.
 on:
   push:
     branches: [main]
@@ -28,13 +28,13 @@ jobs:
           chmod +x scripts/build-deb.sh
           bash scripts/build-deb.sh
 
-      - name: Verify package
+    - name: Verify package
         run: |
           ls -l cubic_*_all.deb
-          dpkg-deb -I cubic_*_all.deb
+          dpk-deb -I cubic_*_all.deb
           dpkg-deb -c cubic_*_all.deb | head -50
 
-      - name: Upload artifact
+      - name: Upload artifacto
         uses: actions/upload-artifact@v4
         with:
           name: cubic-deb
@@ -43,10 +43,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+    - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
+    - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -55,19 +55,18 @@ jobs:
         run: |
           pip install coverage
 
-      - name: Run unit tests with coverage
+    - name: Run unit tests with coverage
         env:
-          CUBIC_REPO: ${{ github.workspace }}
+          CUBIC_REPo: ${{ github.workspace }}
         run: |
-          python -m coverage run --source=overlay/usr/share/cubic /tmp/test_cambios.py -v || true
-          python -m coverage run --source=overlay/usr/share/cubic -m unittest discover -s tests -v 2>/dev/null || true
+          python -m coverage run --source=src/usr/share/cubic -m unittest discover -s tests -v
 
       - name: Coverage report
         run: |
           python -m coverage report -m || true
           python -m coverage html -d coverage-report || true
 
-      - name: Upload coverage report
+    - name: Upload coverage report
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
