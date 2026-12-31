@@ -1552,7 +1552,7 @@ def select_file_in_browser(file_path):
         ' string:""')
     # logger.log_value(('Open in file browser', command)
     logger.log_value('Open in file browser', file_path)
-    os.system(command)
+    subprocess.Popen(command, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def open_directory_in_browser(directory):
@@ -1577,7 +1577,7 @@ def open_directory_in_browser(directory):
         ' string:""')
     # logger.log_value(('Open in file browser', command)
     logger.log_value('Open in file browser', directory)
-    os.system(command)
+    subprocess.Popen(command, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def guess_mime_type(full_file_path):

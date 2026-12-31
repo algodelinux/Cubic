@@ -19,8 +19,9 @@
 
 import os
 import re
+import time
 
-from cubic.constants import LOCK_FILE_NAME
+from cubic.constants import LOCK_FILE_NAME, SLEEP_1000_MS
 from cubic.utilities import console
 from cubic.utilities import displayer
 from cubic.utilities import file_utilities
@@ -244,8 +245,7 @@ def leave(action, new_page=None):
         displayer.set_sensitive('next_button', True)
 
         # Pause to allow the user to see the result.
-        import time
-        time.sleep(1.0)
+        time.sleep(SLEEP_1000_MS)
 
         return
 
