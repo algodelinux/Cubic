@@ -1,3 +1,12 @@
+cubic (2027.01.01) noble; urgency=medium
+
+  * Release 2027.01.01 (cubicclean35): eliminada la página Snaps del flujo
+    (snaps_page.py/.ui eliminados), bind del socket de snapd en el entorno
+    virtual, logging detallado en el flujo de snaps y CI de release
+    automática con .deb como assets.
+
+ -- Esteban M. Navas Martín <algodelinux@gmail.com>  Thu, 01 Jan 2027 12:00:00 +0100
+
 cubic (2026.12.31) noble; urgency=medium
 
   * Release 2026.12.31 (cubicclean34): reparación de tests, snaps_page.py
