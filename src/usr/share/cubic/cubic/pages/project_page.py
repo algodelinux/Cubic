@@ -128,21 +128,7 @@ def setup(action, old_page=None):
            status.is_success_copy and    \
            status.is_success_extract:
 
-            # Determine if the Snaps page or the Terminal page should be
-            # shown.
-            has_snaps_1 = False
-            if model.project.custom_root_directory:
-                file_path_1 = os.path.join(model.project.custom_root_directory, 'var', 'lib', 'snapd', 'state.json')
-                file_path_2 = os.path.join(model.project.custom_root_directory, 'var', 'lib', 'snapd', 'seed', 'seed.yaml')
-                has_snaps_1 = os.path.isfile(file_path_1) or os.path.isfile(file_path_2)
-            has_snaps_2 = False
-            if model.project.custom_live_directory:
-                file_path_1 = os.path.join(model.project.custom_live_directory, 'var', 'lib', 'snapd', 'state.json')
-                file_path_2 = os.path.join(model.project.custom_live_directory, 'var', 'lib', 'snapd', 'seed', 'seed.yaml')
-                has_snaps_2 = os.path.isfile(file_path_1) or os.path.isfile(file_path_2)
-
-            if has_snaps_1 or has_snaps_2:
-                displayer.reset_buttons(
+            displayer.reset_buttons(
                     back_button_label='❬Back',
                     back_action='back',
                     back_button_style=None,
@@ -150,18 +136,6 @@ def setup(action, old_page=None):
                     is_back_visible=True,
                     next_button_label='Next❭',
                     next_action='next',
-                    next_button_style='suggested-action',
-                    is_next_sensitive=True,
-                    is_next_visible=True)
-            else:
-                displayer.reset_buttons(
-                    back_button_label='❬Back',
-                    back_action='back',
-                    back_button_style=None,
-                    is_back_sensitive=True,
-                    is_back_visible=True,
-                    next_button_label='Next❭',
-                    next_action='next-terminal',
                     next_button_style='suggested-action',
                     is_next_sensitive=True,
                     is_next_visible=True)
@@ -207,21 +181,7 @@ def setup(action, old_page=None):
            status.is_success_copy and    \
            status.is_success_extract:
 
-            # Determine if the Snaps page or the Terminal page should be
-            # shown.
-            has_snaps_1 = False
-            if model.project.custom_root_directory:
-                file_path_1 = os.path.join(model.project.custom_root_directory, 'var', 'lib', 'snapd', 'state.json')
-                file_path_2 = os.path.join(model.project.custom_root_directory, 'var', 'lib', 'snapd', 'seed', 'seed.yaml')
-                has_snaps_1 = os.path.isfile(file_path_1) or os.path.isfile(file_path_2)
-            has_snaps_2 = False
-            if model.project.custom_live_directory:
-                file_path_1 = os.path.join(model.project.custom_live_directory, 'var', 'lib', 'snapd', 'state.json')
-                file_path_2 = os.path.join(model.project.custom_live_directory, 'var', 'lib', 'snapd', 'seed', 'seed.yaml')
-                has_snaps_2 = os.path.isfile(file_path_1) or os.path.isfile(file_path_2)
-
-            if has_snaps_1 or has_snaps_2:
-                displayer.reset_buttons(
+            displayer.reset_buttons(
                     back_button_label='❬Back',
                     back_action='back',
                     back_button_style=None,
@@ -229,18 +189,6 @@ def setup(action, old_page=None):
                     is_back_visible=True,
                     next_button_label='Next❭',
                     next_action='next',
-                    next_button_style='suggested-action',
-                    is_next_sensitive=True,
-                    is_next_visible=True)
-            else:
-                displayer.reset_buttons(
-                    back_button_label='❬Back',
-                    back_action='back',
-                    back_button_style=None,
-                    is_back_sensitive=True,
-                    is_back_visible=True,
-                    next_button_label='Next❭',
-                    next_action='next-terminal',
                     next_button_style='suggested-action',
                     is_next_sensitive=True,
                     is_next_visible=True)
@@ -598,65 +546,6 @@ def leave(action, new_page=None):
         #       Extract the live squashfs for existing projects from
         #       Cubic version 2026.07.106 and earlier.
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-
-        displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
-
-        displayer.set_visible('project_page__header_bar_box', False)
-
-        displayer.set_visible('project_page__test_header_bar_button', False)
-
-        # Hide the Delete button on other pages.
-        displayer.set_visible('project_page__delete_header_bar_button', False)
-
-        # Copy the values to the model.
-
-        # Project
-        # model.project.cubic_version = model.application.cubic_version
-        # model.project.create_date = model.project.create_date
-        model.project.modify_date = constructor.get_current_time_stamp()
-        # model.project.directory = model.project.directory
-
-        # Original
-        model.original.iso_file_name = original.iso_file_name.value
-        model.original.iso_directory = original.iso_directory.value
-        model.original.iso_volume_id = original.iso_volume_id.value
-        model.original.iso_release_name = original.iso_release_name.value
-        model.original.iso_disk_name = original.iso_disk_name.value
-        model.original.iso_release_notes_url = original.iso_release_notes_url.value
-
-        # Custom
-        model.custom.iso_version_number = custom.iso_version_number.value
-        model.custom.iso_file_name = custom.iso_file_name.value
-        model.custom.iso_directory = custom.iso_directory.value
-        model.custom.iso_volume_id = custom.iso_volume_id.value
-        model.custom.iso_release_name = custom.iso_release_name.value
-        model.custom.iso_disk_name = custom.iso_disk_name.value
-        model.custom.iso_release_notes_url = custom.iso_release_notes_url.value
-
-        # Status
-        model.status.is_success_analyze = status.is_success_analyze
-        model.status.is_success_copy = status.is_success_copy
-        model.status.is_success_extract = status.is_success_extract
-        model.status.iso_template = status.iso_template
-        model.status.iso_checksum = status.iso_checksum
-        model.status.iso_checksum_file_name = status.iso_checksum_file_name
-
-        # Options
-        model.options.update_os_release = custom.update_os_release.value
-        model.options.has_minimal_install = options.has_minimal_install
-        model.options.boot_configurations = options.boot_configurations
-        model.options.compression = options.compression
-
-        # Save the model values.
-        model.project.configuration.save()
-        save_iso_release_notes_url()
-
-        if custom.is_valid and custom != custom_history.current():
-            custom_history.insert(custom)
-
-        return
-
-    elif action == 'next-snaps':
 
         displayer.reset_buttons(is_back_sensitive=False, is_next_sensitive=False)
 
@@ -2078,22 +1967,8 @@ def validate_page():
                 next_button_style='suggested-action',
                 is_next_sensitive=is_page_valid,
                 is_next_visible=True)
-        elif has_snaps_1 or has_snaps_2:
-            # Show the Snaps page.
-            displayer.reset_buttons(
-                back_button_label='❬Back',
-                back_action='back',
-                back_button_style=None,
-                is_back_sensitive=True,
-                is_back_visible=True,
-                next_button_label='Next❭',
-                next_action='next',
-                next_button_style='suggested-action',
-                is_next_sensitive=is_page_valid,
-                is_next_visible=True)
         else:
             # Show the Terminal page.
-            # There are no snap packages.
             displayer.reset_buttons(
                 back_button_label='❬Back',
                 back_action='back',

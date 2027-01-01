@@ -97,7 +97,7 @@ def setup(action, old_page=None):
         To automatically transition to an error page.
     """
 
-    if action in ('next', 'next-snaps'):  # 'next-snaps' por compatibilidad hacia atrás
+    if action == 'next':
 
         # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
         # TODO:

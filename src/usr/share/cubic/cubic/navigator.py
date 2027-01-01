@@ -796,9 +796,6 @@ def get_new_page(action, page):
             # ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
             new_page_name = 'extract_page'
             effect = SLIDE_LEFT
-        elif action == 'next-snaps':
-            new_page_name = 'extract_page'
-            effect = SLIDE_LEFT
         elif action == 'next-terminal':
             new_page_name = 'terminal_page'
             effect = SLIDE_LEFT
