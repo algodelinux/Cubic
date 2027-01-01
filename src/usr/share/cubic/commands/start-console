@@ -112,6 +112,14 @@ commands_directory=$(dirname "${program}")
 # if [[ -L ${bind_path} ]]; then
 #     # Bind the host's /etc/resolv.conf file only if it is a symlink.
 
+# Bind the host's snapd socket into the container (read only) so that
+# snap commands inside the virtual environment do not hang waiting for
+# /run/snapd.socket. Only done if the host's snapd socket exists.
+snapd_bind_args=()
+if [[ -e /run/snapd.socket ]]; then
+    snapd_bind_args+=(--bind-ro="/run/snapd.socket:/run/snapd.socket")
+fi
+
 if [[ -e ${bind_path} ]]; then
     # Bind the host's resolv.conf file to the container's resolv.conf
     # file, as read only, if the host's resolv.conf file exists. If the
@@ -127,6 +135,7 @@ if [[ -e ${bind_path} ]]; then
     --bind-ro="${bind_path}"    \
     --bind-ro="${commands_directory}:/usr/local/share/cubic-commands" \
         --bind-ro="${commands_directory}/cubic-clean:/usr/local/bin/cubic-clean" \
+    "${snapd_bind_args[@]}"     \
     --machine="${machine_name}" \
     --directory="${directory}"
 else
@@ -138,6 +147,7 @@ else
     --register=yes              \
     --bind-ro="${commands_directory}:/usr/local/share/cubic-commands" \
         --bind-ro="${commands_directory}/cubic-clean:/usr/local/bin/cubic-clean" \
+    "${snapd_bind_args[@]}"     \
     --machine="${machine_name}" \
     --directory="${directory}"
 fi
