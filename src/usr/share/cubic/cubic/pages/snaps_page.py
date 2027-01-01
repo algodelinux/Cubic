@@ -541,6 +541,7 @@ def leave(action, new_page=None):
         # Sets the following global variables:
         # • N/A
 
+        logger.log_label('Snaps leave: remove_snaps')
         is_error = remove_snaps()
         if is_error:
             displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=False)
@@ -561,6 +562,7 @@ def leave(action, new_page=None):
         # Sets the following global variables:
         # • N/A
 
+        logger.log_label('Snaps leave: update_snap_configurations')
         is_error = update_snap_configurations()
         if is_error:
             displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=False)
@@ -575,6 +577,7 @@ def leave(action, new_page=None):
         # itself, so the selected snaps are removed from the live
         # environment at first boot, after snapd is ready.
 
+        logger.log_label('Snaps leave: install_live_removal_service')
         is_error = install_live_removal_service()
         if is_error:
             displayer.reset_buttons(is_back_sensitive=True, is_next_sensitive=False)
@@ -788,6 +791,7 @@ def install_live_removal_service():
     script_target_file_path = os.path.join(live_directory, 'usr', 'local', 'sbin', 'cubic-remove-snaps.sh')
     service_target_file_path = os.path.join(live_directory, 'etc', 'systemd', 'system', 'cubic-remove-snaps.service')
     wants_target_file_path = os.path.join(live_directory, 'etc', 'systemd', 'system', 'multi-user.target.wants', 'cubic-remove-snaps.service')
+    logger.log_value('Install removal service: copy script', script_target_file_path)
     is_error = copy_file(script_working_file_path, script_target_file_path, user='root')
     if is_error: return True  # Error
     is_error = copy_file(service_working_file_path, service_target_file_path, user='root')
@@ -1157,6 +1161,7 @@ def load_snap_configurations():
 
 
 def remove_snaps():
+    logger.log_label('Remove snaps: start')
     """
     Remove selected snap files and update the snap configurations.
 
@@ -1353,11 +1358,14 @@ def update_snap_configurations():
 
         # Save the updated snap seed file.
         # The file must be writable by the user.
+        logger.log_value('Save updated seed file', backup_file_path)
         file_utilities.save_yaml_file(snap_seed_config, backup_file_path)
 
         # Overwrite the snap seed file with the working file.
         # The move-path command ensures parent directories exist.
+        logger.log_value('Move updated seed file', f'{backup_file_path} -> {source_file_path}')
         is_error = move_file(backup_file_path, source_file_path, user='root')
+        logger.log_value('Move seed result (is_error)', is_error)
         if is_error: return True  # Error
 
 
